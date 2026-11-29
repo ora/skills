@@ -21,7 +21,7 @@ Ora Front serves agents a Markdown version of each page, its **agent version**: 
 
 This skill edits that layer, page by page, and proves each change with real agents in Ora Studio.
 
-Workflow: read the site -> intents (approve) -> baseline -> findings -> proposals (approve each) -> publish -> measure again (approve) -> compare -> next gaps -> report (review)
+Workflow: guide -> read the site -> intents (approve) -> baseline -> findings -> proposals (approve each) -> publish -> measure again (approve) -> compare -> next gaps -> report (review)
 
 The **person** is whoever asked: usually someone on the site's own team. They own every decision below
 that is marked **Checkpoint**. Stop at each one and wait for their answer.
@@ -62,6 +62,15 @@ that is marked **Checkpoint**. Stop at each one and wait for their answer.
 - Keep every file you write in `ora-markdown/<host>/` in the current folder: the plan, the results,
   the backups and the edit log. A later visit reads them there for the drift check and the next
   comparison. If that folder is inside a git repository, ask the person whether to commit it or ignore it.
+
+## Start with the guide
+
+Before any command, show the person how this works, following `references/guide.md`: what the skill
+does, what they need, the steps with what they decide at each, and what to know before the first run
+(runs cost budget, edits are live for every agent, one command undoes one). End by asking for the
+site's address and any questions. On a later visit, when the plan file exists, give the short version.
+
+**Checkpoint.** Wait for their answer before you start.
 
 ## Before you start
 
@@ -222,6 +231,7 @@ Then tell the person:
 
 ## References
 
+- `references/guide.md`: the guide shown to the person first, and its short version for a later visit
 - `references/intents.md`: intents, prompts, facts, the "not available" list, criteria, the create body
 - `references/proposals.md`: from finding to change, the three kinds, the validity checklist, the card
 - `references/apply-and-revert.md`: page ids, publishing, checking, the edit log, reverting, drift
