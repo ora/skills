@@ -22,17 +22,17 @@ Only some failures are fixed in the Markdown. Trace the finding first (`evaluate
 | The agent version links to a page that answers 404 | Remove the dead link, or point it to the right page if the person names one |
 | The answer needs information the site does not publish | Add, only with the person's answer. Otherwise leave it out |
 | A claim on the page overstates what the product does, and another page of the site limits it | Remove or correct the overstatement, quoting the limiting page |
-| The page refused the agent (`bot_wall`, `http_error`, `page_error`) | Not a Markdown change. Tell the person: it is the site or its hosting |
+| The page refused the agent (its fetch failed or was blocked) | Not a Markdown change. Tell the person: it is the site or its hosting |
 | Agents read the right facts and still picked another product | Not a Markdown change. It is a finding about positioning |
 
-Two more sources before you draft:
+One more check before you draft:
 
-- **Studio's insights.** `ora intents insights` lists issues Studio found in the runs' traces, each with
-  evidence and often a suggested fix. Go through them too. A suggested fix may not fit this site:
-  check it against the pages and the runs first, before it becomes a card.
 - **Every copy of wrong text.** Wrong or out-of-date text is often on more than one page: a notice in a
-  shared banner, an old price on a list and its product page. Before writing the cards, search every
-  page's agent version for the same text (as in `intents.md`, "Facts"), and give each place its card.
+  shared banner, an old price on a list and its product page. Before writing the cards, search for the
+  same text (as in `intents.md`, "Checking the ground truth") in the agent versions of the pages agents
+  request (`ora front pages list`), every listing or category page, and one page of each other type,
+  and give each place its card. Search every page only on a small site, or when the person agrees after
+  you tell them how long it takes.
   An edit freezes the whole page, so a page you edit for another reason keeps any wrong text you leave in it.
 
 ## The three kinds of change
@@ -86,14 +86,14 @@ invites a fact nobody published.
 One card per change: one kind (add, remove or restructure) for one finding. Two changes to the same page
 are two cards, shown together under that page. The person approves, changes or rejects each card on its
 own. A page gets one edit, so publish it once every card for that page has an answer, carrying only the
-approved ones. Each card names the criterion it should move; when two cards on one page aim at the same
-criterion, say so, since one measurement can't tell them apart.
+approved ones. Each card names the facts it should move; when two cards on one page aim at the same
+fact, say so, since one measurement can't tell them apart.
 
 ```markdown
 ### C2 - /docs/retention: carry the plan table into the Markdown (restructure)
 
-Finding: F1. 7 of 12 answers gave no retention period for the Growth plan (`ora goals report`,
-criterion "states Growth retention"). The table on the live page is drawn by JavaScript, so the agent
+Finding: F1. The Growth plan's retention was missing from 7 of 12 answers (`summary.json`, fact
+P1-f1). The table on the live page is drawn by JavaScript, so the agent
 version holds only the heading (`ora front pages get`, `generatedContent`).
 
 Change:
@@ -102,7 +102,7 @@ Change:
 
 Source: https://example.com/docs/retention, "Growth: raw events are kept for 25 months"
 Checklist: sourced, true today, fair, for readers, same page, minimal, consistent, reasonable
-Expected effect: criterion "states Growth retention" on prompts P1 and P3
+Expected effect: fact P1-f1 covered in more answers to P1
 Revert: ora front pages agent-version delete example.com L2RvY3MvcmV0ZW50aW9u
 ```
 

@@ -1,27 +1,27 @@
-# Intents, facts and criteria
+# Intents, prompts and ground truth
 
 ## Contents
 
 - Where intents come from
 - Prompts
-- Facts
-- The "not available" list
-- Criteria
-- Creating the intent
+- Ground truth
+- Checking the ground truth
+- Saving the intents
 - Freezing
+- Updating facts after a publish
 
 ## Where intents come from
 
 An intent is one job a real user brings to the site ("choose an analytics tool that keeps data for two
-years"). Before drafting any, ask the person for the ids of the intents they already have for the site
-(`ora intents list` shows them by domain). One they name is used as it is and keeps its history, but
-its earlier results are not the before: the loop's baseline is always a fresh measurement. Take
-new ones from, in this order:
+years"), with the prompts that ask for it and the ground truth a right answer must hold. Here it is a file
+in `ora-markdown/<host>/`, not an Ora Studio intent: never call `ora intents` or `ora goals`. Take
+intents from, in this order:
 
-1. What agents actually asked or failed at: `ora front questions list` with every result, and
+1. What agents actually asked or failed at: `ora front questions list` with `--limit 100` and every
+   result (without `--limit` it returns only 20), and
    `ora front feedback list`.
-   - Group the questions that ask for the same job into one candidate intent ("find a travel book
-     under a price"). Keep its total asks and a few questions verbatim.
+   - Group the questions that ask for the same job into one candidate intent ("compare plans by
+     data retention"). Keep its total asks and a few questions verbatim.
    - The most asked questions are the common jobs, whatever their result. `notOnSite` counts only
      questions the search found nothing for, so a question no page answers can still count as
      answered.
@@ -38,10 +38,13 @@ so lean on 2 and 3 as well.
 
 ### Reusing an intent
 
-Before reusing an intent from an earlier loop, read its prompts and criteria (`ora intents get <id>`)
-and check each fact behind them against the pages today. A site changes: "no travel book under £20"
-turns false the day a page says £19.99. When one is false now, tell the person which and why. Its
-criteria can't change without breaking its history, so offer a new intent for the job instead.
+When `ora-markdown/<host>/intents.json` exists from an earlier loop, offer its intents first. Their
+earlier results are history, not the before: the loop's baseline is always a fresh measurement. Before
+reusing one, check each fact of its ground truth against the pages today (as in "Checking the
+ground truth"). A site changes: "no plan
+under $50 a month" turns false the day the pricing page says $49. When one is false now, tell the person which
+and why, and offer a new intent for the job instead: a changed fact can't be compared with the old
+results.
 
 One to three intents is enough for a loop. Each one should touch pages whose Markdown can change: an
 intent about something the site never covers measures the gap, not the content.
@@ -56,122 +59,175 @@ intent about something the site never covers measures the gap, not the content.
 - Research posture: the prompt asks the agent to find out and explain. It never asks it to sign up,
   log in, buy or book. Those measure the wall, not the content.
 - `branding`: `organic` prompts describe the need without the brand, `named` prompts name it. Keep them
-  in separate intents: a named prompt hands the agent the brand and lifts the organic rates.
+  in separate intents: a named prompt hands the agent the brand and lifts the organic rates. An organic
+  prompt measures whether agents find the site at all, so on a small or new site most of its runs may
+  never reach it. When the job is about what the pages say, use named prompts that name the brand or
+  the site's address.
 - Tag each prompt in the plan file, before any run, by what a complete answer needs: **easy** (one or two
   product pages), **medium** (several pages, pricing or a judgement against the constraints), **hard**
   (docs-level detail: steps, limits, configuration). Weak answers on easy prompts point to the main
   pages; weak answers on hard prompts point to the docs.
+- `recommendation: true` on a prompt that asks the agent to choose or judge fit ("which plan fits",
+  "is it right for a team like ours"). The judges then also label whether the answer recommends the
+  brand (`judge.md`, "Recommendation"). Use it when the person's win is that agents pick them.
 
-## Facts
+## Ground truth
 
-Each criterion rests on facts captured from the person's own site. Keep them in `facts.json`:
+The prompt is all the agent sees. What a right answer holds lives in the ground truth, which only the
+judges read (`judge.md`). Capture it live while you draft the prompts, check it ("Checking the ground
+truth"), and show it at the step 2 checkpoint. Save it, for each prompt, in
+`ora-markdown/<host>/ground-truth.json`:
 
 ```json
 {
+  "domain": "example.com",
+  "brand": "Example Analytics",
   "captured_at": "2026-11-25",
-  "facts": [
-    {
-      "id": "F1",
-      "prompts": ["P1", "P3"],
-      "text": "The Growth plan keeps raw events for 25 months.",
-      "source_url": "https://example.com/docs/retention",
-      "quote": "Growth: raw events are kept for 25 months"
-    }
+  "method": "fetched each page, verbatim quotes from its visible text",
+  "source_urls": [
+    "https://example.com/docs/retention",
+    "https://example.com/pricing"
   ],
-  "not_available": [
-    { "id": "N1", "prompts": ["P1"], "question": "Price above 10 million events a month", "note": "Pricing stops at 10 million" }
-  ]
+  "prompts": {
+    "P1": {
+      "facts": [
+        {
+          "id": "P1-f1",
+          "text": "The Growth plan keeps raw events for 25 months.",
+          "source_url": "https://example.com/docs/retention",
+          "quote": "Growth: raw events are kept for 25 months"
+        }
+      ],
+      "not_public": [
+        { "id": "P1-g1", "question": "Price above 10 million events a month", "note": "Pricing stops at 10 million" }
+      ]
+    }
+  }
 }
 ```
 
-- Facts come from the person's own pages, never from memory or third-party sites.
-- `quote` is verbatim. Fetch `source_url` and check that the quote is on it before you use the fact.
-- When two pages disagree, record both quotes and ask the person which is current. Don't pick one.
-- Before a fact or criterion that says something is **not** on a page, search for the exact words with
-  a plain fixed-string search, on the live page and on the agent version
-  (`curl -s <url> | grep -c -F '<exact words>'`, and the same for the `.md` fetched as an agent).
-  A search for other words, or a pattern that needs text around the match, can miss it. When you tell
-  the person something is not there, show the command and its count.
-- Aim for at least 3 facts per prompt, at the depth the prompt asks for.
+- `method`: how you captured the facts, in one line. `source_urls`: every page you read for the ground
+  truth, including pages that gave no fact. They are what backs a `not_public` entry: the pages you
+  read and didn't find it on.
+- `facts`: what a correct, complete answer to that prompt contains. Each `text` is one checkable claim,
+  written for the judge. `source_url` is a page on the person's own site, and `quote` is verbatim text
+  from it.
+- `not_public`: what a complete answer would need that the site does not publish (a price above the
+  largest tier, a limit the docs never state). Each has its own `id` (`P1-g1`, `P1-g2`), kept for the
+  whole loop and never renumbered. The judges label them as gaps: did the agent say it isn't published,
+  or make it up? They are also the questions for the
+  person in step 5: "agents ask for X. Do you publish it, and where?"
+- At least 3 facts per prompt, at the depth the prompt asks for. The one exception is a job the site
+  doesn't answer at all (data residency on a site with no security page): its prompt is judged on its
+  gaps alone, `not_public` entries such as "where data is stored" and "who can access it". That measures
+  whether agents say it isn't published or make up a policy.
+- Facts come from the person's own pages, never from memory or third-party sites, and never from the
+  site's code or server. A fact from the person is never ground truth: don't ask them for a missing
+  policy now. Their answer goes into an edit in step 5, after the baseline shows what agents do
+  without it.
+- A fact keeps its quote's dates and conditions: "holiday support until 2 January 2025" is not
+  "holiday support until 2 January". A date that has passed is not a fact. It is stale text to note for
+  step 4, and a gap ("this year's holiday hours").
+- When two pages disagree, record both quotes and write the fact so a right answer notes both ("$49 on the
+  pricing page; the plan comparison shows $59"). Don't pick one, and don't ask yet: ask which is current in
+  step 5's one message, so the baseline measures the pages as they are.
 
-## The "not available" list
+## Checking the ground truth
 
-What a complete answer would need that the site does not publish (a price above the largest published
-tier, a limit the docs never state). An agent cannot know these from the site, so they are not facts. They
-have two uses:
+Check every fact before the person sees it. For each fact, fetch its `source_url` with a plain HTTP client (no browser) and an honest user agent, and
+check three things:
 
-- Questions for the person in step 5: "agents keep asking for X. Do you publish it, and where?"
-- A criterion that the answer says X is not published instead of guessing it.
+1. **Own site.** The URL's host is the site or one of its subdomains. A fact from another site fails.
+2. **200.** The page answers HTTP 200. A redirect is fine when it ends on the site with a 200.
+3. **The quote is there.** Normalize the quote and the page the same way: decode HTML entities, turn
+   curly quotes into straight ones and en or em dashes into hyphens, turn non-breaking spaces into
+   spaces, collapse runs of whitespace into one space, remove a space before `.,;:!?)`, and lowercase.
+   Look for the quote first in the page's visible text: the HTML without `script`, `style`,
+   `noscript` and `svg` elements, and with every other tag replaced by a space. When it is only in the
+   raw HTML, the fact passes as `raw_only`: it needs JavaScript or lives in embedded data, so an agent
+   that fetches plain HTML may not see it. Say so at the checkpoint: it is worth tracing in step 4.
+4. **Text a script draws.** When the live page shows text that is in neither (a banner a script fills
+   in after the page loads), find the script on the site's own host, fetch it, and look for the quote
+   in it (decode it when the script holds it encoded, and say so). Set `source_url` to that script.
+   The fact passes as `script`: people see it, agents that don't run scripts don't. Say so at the
+   checkpoint: it is worth tracing in step 4.
 
-## Criteria
+A fact passes only when you fetched its source and found its quote. Never mark a fact `ok` without a
+fetch. Also flag each prompt with fewer than 3 facts. Fix or drop each fact that fails, and check it again.
+Save the result in `ora-markdown/<host>/ground-truth-check.json`, with the date and, per fact: `id`,
+`ok`, `found_in` (`visible`, `raw_only`, `script` or none), `status` and `url`. Write a small script for this
+rather than checking by eye, and keep it with the results so a later loop can run it again.
 
-A criterion is one pass or fail check a judge makes from the answer or the run's trace. Write them from
-the facts:
+Before a fact or a `not_public` entry that says something is **not** on a page, search for the exact
+words with a plain fixed-string search, on the live page and on the agent version
+(`curl -s <url> | grep -c -F '<exact words>'`, and the same for the `.md` fetched as an agent). A
+search for other words, or a pattern that needs text around the match, can miss it. When you tell the
+person something is not there, show the command and its count.
 
-- At most 300 characters, one objective check. Name the brand the way the person does.
-- 1 to 8 per intent. Each run is graded on the criteria that exist when it starts.
-- `category` says what it checks. The useful ones here: `informed` (the answer gives the specific facts
-  the person needs), `accurate` (nothing said about the brand is wrong or stale), `real_steps`
-  (commands, packages and URLs are real), and `recommended` only when the objective is to be picked.
-- `types` says which prompts it is checked on (`discover`, `choose`, `verify`, `inform`, `guide`,
-  `act`). Leave it out to check every prompt. A pick-only check fails on a how-to question, so tag it.
-- A criterion is judged on every prompt its `types` allow, and prompts on one topic often share a type,
-  so `types` can't keep a returns check off a delivery prompt. Keep each intent to one topic, and make
-  every prompt ask what each of its criteria checks. Otherwise the counts mislead: "0 of 10 gave the
-  returns terms" when only 4 of the 10 prompts asked. A "does not invent X" check can stay on every
-  prompt.
+## Saving the intents
 
-Examples, each from a fact or a "not available" entry:
-
-```json
-{ "statement": "The answer says the Growth plan keeps raw events for 25 months.", "category": "informed" }
-{ "statement": "The answer gives no retention period for the Growth plan other than 25 months.", "category": "accurate" }
-{ "statement": "The answer says pricing above 10 million events is not published, or gives none.", "category": "accurate" }
-```
-
-## Creating the intent
-
-1. `ora domains list` gives the site's `domainId`. Missing? `ora domains add --file domain.json` with `domain`.
-2. The audience: `ora icps create --file icp.json` with `domainId` and a `description` (who, market, language).
-3. `ora intents agents` lists the agents the organization can measure with. Keep the same set for the
-   whole loop.
-4. Create the intent, its criteria and its prompts, and start the first measurement, in one call:
+`ora agents` lists the agents the organization can run (harness and model, with `available`). Pick
+them with the person in step 2 and keep the same set for the whole loop. Then write
+`ora-markdown/<host>/intents.json`:
 
 ```json
 {
-  "domainId": "<domainId>",
-  "icpId": "<icpId>",
-  "firstMeasurement": "intent",
+  "site": "example.com",
+  "agents": [
+    { "harness": "claude-agent-sdk", "model": "claude-sonnet-5" }
+  ],
   "intents": [
     {
+      "id": "I1",
       "title": "Choose a plan for long data retention",
-      "layer": "access",
       "persona": "Head of data at a 12-person company",
-      "criteria": [
-        { "statement": "The answer says the Growth plan keeps raw events for 25 months.", "category": "informed" }
-      ],
       "prompts": [
-        { "text": "We need two years of raw event history for 3 million events a month. Which Example Analytics plan fits, and what does it cost?", "branding": "named" }
+        { "id": "P1", "text": "We need two years of raw event history for 3 million events a month. Which Example Analytics plan fits, and what does it cost?", "branding": "named", "difficulty": "medium", "recommendation": true }
       ]
     }
   ]
 }
 ```
 
-`ora intents bulk-create --file intents.json`. Without `firstMeasurement`, the prompts still run but
-outside any measurement, and those runs never show in `ora intents history` or the report. A 402 means
-the measurement would exceed the run quota: nothing was written.
-
-Then `ora intents get <id>`: a prompt marked `no_criterion_for_type` is left out of the measurements you
-start. Add a criterion for its type with `ora goals create <id> --file goal.json`.
-
-Check `measurementPolicy.cadence` in the same answer. A new intent takes the organization's default,
-which can be a schedule. If it is not `manual`, tell the person: Studio would measure on its own
-between your edits, spending runs and adding measurements to the comparison. Ask whether to set it to
-`manual` for the loop (`ora intents measurement-policy <id>` with only `{"cadence": "manual"}`).
+Prompt ids are unique across intents, and match the keys of `ground-truth.json`. A measurement sends
+every prompt in the file to every agent (`measure.md`).
 
 ## Freezing
 
-Once the person approves, set `frozen: <date>` in the plan file. From then on a changed prompt is a new
-intent, and the criteria stay as they are until the loop ends. Otherwise the before and after numbers
-measure different things.
+Once the person approves:
+
+1. Set `"frozen": "<date>"` in `intents.json`, `ground-truth.json` and the plan file.
+2. Write in the plan file the sha256 of both files (`shasum -a 256 intents.json ground-truth.json`)
+   and the two judge models (`judge.md`, "The judges").
+3. Before every measurement and every judging, compute both hashes again and compare them with the
+   plan file. When one differs, stop and tell the person what changed: a changed prompt or fact means
+   a new intent and a new baseline, never an edit in the middle of a loop.
+
+From then on a changed prompt is a new intent, and the agents and the ground truth stay as they
+are until the loop ends, even when the site changes: note the change in the plan file instead, and read
+the judges' quotes before you quote a drop. The one exception is "Updating facts after a publish".
+Otherwise the before and after numbers measure different things.
+
+## Updating facts after a publish
+
+An edit you publish changes exactly the facts its card names, and you know which. After step 6, update
+those facts only, in a new version of the ground truth, before the next measurement:
+
+1. For each edit in `edits.json`, take the facts and gaps its card targeted. A gap the edit answers
+   becomes a fact with a new id (`P7-g1` becomes `P7-f4`, say), and `P7-g1` leaves `not_public`; the
+   other gaps keep their ids. A fact the edit corrects keeps its id and gets the new quote. A gap the edit
+   answers only in part splits: the answered part becomes a fact with a new id, and the rest stays a
+   gap under the old id, its question narrowed to what is still unanswered. `changed` records both. A
+   gap stays a gap when the edit only removes stale text about it.
+2. Source each new or changed fact to the edited page's agent version: `source_url` is the page,
+   `found_in` is `agent_version`, and the check fetches it as an agent (`Accept: text/markdown`) and
+   finds the quote, the same way as "Checking the ground truth".
+3. Save it as `ground-truth-<n>.json`, `<n>` the measurement it is for (the baseline's file stays
+   `ground-truth.json`), with `"version"`, `"based_on"` and `"changed"`: each id with the edit that
+   changed it. Every other fact and gap stays word for word.
+4. Write its sha256 in the plan file, and check it before that measurement and its judging, as in
+   "Freezing".
+
+Judge each measurement against its own version: the baseline against `ground-truth.json`, the next
+against `ground-truth-<n>.json`. Never judge the baseline again with a newer version. The comparison
+keeps the two apart (`evaluate.md`, "Compare").

@@ -85,9 +85,9 @@ Append one entry per published edit to `ora-markdown/<host>/edits.json`:
 ```
 
 `kinds` holds the kind of each approved card, in the same order as `cards`, as the card named it. The
-report shows them as logged, so don't relabel an add as a restructure.
+comparison shows them as logged, so don't relabel an add as a restructure.
 
-The log is how the comparison in `evaluate.md` knows which criterion each change targeted, and how a
+The log is how the comparison in `evaluate.md` knows which facts each change targeted, and how a
 later visit knows what to check.
 
 ## Agent files

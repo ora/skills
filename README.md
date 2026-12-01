@@ -26,7 +26,7 @@ Ora's own CLI installs a product's skills too, with no account needed for Study'
 | --- | --- |
 | [`agent-ready`](skills/agent-ready/SKILL.md) | You are building or changing a surface agents will use: an API, auth, an MCP server or MCP App, `llms.txt`, docs, pricing, or checkout. |
 | [`agent-ready-website`](skills/agent-ready-website/SKILL.md) | You want to raise a live website's Ora score. It runs an audit, applies the top-ranked fix, and re-audits. |
-| [`improve-agent-markdown`](skills/improve-agent-markdown/SKILL.md) | Your site is on Ora Front and you want agents to get better answers from it. It measures with real agents in Ora Studio, proposes sourced edits to the Markdown agents read, publishes the ones you approve, and measures again. |
+| [`improve-agent-markdown`](skills/improve-agent-markdown/SKILL.md) | Your site is on Ora Front and you want agents to get better answers from it. It sends your prompts to real agents as journeys and judges the answers, proposes sourced edits to the Markdown agents read, publishes the ones you approve, and measures again. |
 | [`ora-study`](skills/ora-study/SKILL.md) | You want to prove that a skill, MCP server or tool makes agents better, find which agent or model does your tasks best, or gate a change on an agent benchmark, with Ora Study. |
 
 `agent-ready` holds the durable build patterns, with a reference file per scoring layer and templates for `llms.txt`, `robots.txt`, OpenAPI, an MCP server card, and an MCP App tool. `agent-ready-website` carries the current fix for every Ora check, generated from Ora's live check registry.
