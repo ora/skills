@@ -2,8 +2,8 @@
 runs: 3
 max_turns: 20
 timeout_seconds: 420
-plugins: [../../skills/agent-ready-website, ../../skills/agent-ready, ../../skills/ax, ../../skills/improve-agent-markdown, ../../skills/ora-study, ../../skills/ora]
-tags: [improve-agent-markdown, trigger]
+plugins: [../../skills/agent-ready-website, ../../skills/agent-ready, ../../skills/ax, ../../skills/improve-for-agents, ../../skills/ora-study, ../../skills/ora]
+tags: [improve-for-agents, trigger]
 allowed_tools: [Skill, Read, Glob, Grep, Write, WebFetch]
 ---
 

@@ -8,16 +8,16 @@ from the prompts and agents the person approves.
 
 ## What to say
 
-**What this does.** We test how AI agents answer questions about your site, find where the Markdown
-they read is the reason they get it wrong, suggest changes to that Markdown, publish the ones you
-approve, and test again to see whether they helped.
+**What this does.** We test how AI agents do on your site: whether they find it, get the right answers
+and finish the job. Then we find why they fail, suggest changes to the Markdown Ora Front serves them,
+publish the ones you approve, recommend the fixes only your team can make on the site, and test again
+to see whether they helped.
 
 **What you need.**
 
 - The ora CLI, 0.32.0 or newer, signed in with the `runs:read` scope, so I can read each agent's answer.
-  A browser sign-in doesn't have it yet: you create an API key in Ora Studio and sign in with it
-  yourself, in your own terminal outside this chat (`ora login --api-key`, which asks for it). Never
-  paste a key into the chat.
+  I check it with `ora whoami`. If a scope is missing, you sign in again yourself, in your own terminal
+  outside this chat (`ora login`). Never paste a key into the chat.
 - Your site connected to Ora Front. Edits reach agents only when Front's serving mode is `autopilot`.
 - Runs left in your Ora plan. Each measurement is one run per prompt per agent.
 
@@ -29,7 +29,7 @@ approve, and test again to see whether they helped.
 | 2. Intents | Suggest the jobs agents bring to your site from their questions, draft prompts and what a right answer must say | Pick what matters, approve the prompts and the facts a right answer holds, choose agents and runs |
 | 3. Baseline | Send each prompt to real agents as journeys before anything changes, and have two blind judges check every answer against your site's facts | Approve the runs it spends |
 | 4. Findings | Show 3 to 5 problems the runs prove, each with its page and an agent quote | Read them. No fixes yet |
-| 5. Proposals | Ask for any missing facts in one message, then show one card per change | Answer, then approve, change or reject each card |
+| 5. Proposals | Ask for any missing facts in one message, then show one card per change, and recommendations for the fixes only your team can make on the site | Answer, then approve, change or reject each card |
 | 6. Publish | Publish only the cards you approved, check agents get them, give you the undo command | Nothing more |
 | 7. Measure again | Measure and judge the same way, and show before and after here, in tables | Approve the runs, then choose: more changes, revert, or stop |
 | 8. Hand over | List every live edit, the before and after, and how to undo each | Nothing more |
@@ -48,13 +48,13 @@ approve, and test again to see whether they helped.
 - Two blind judges check each answer against facts quoted from your site, and every label comes with
   the answer's own words, so you can check it. Every sentence I add comes from your site or from you:
   I work only from your public site, the ora CLI and your answers.
-- The plan, results and edit log are saved in `ora-markdown/<host>/` in this folder.
+- The plan, results and edit log are saved in `improve-for-agents/<host>/` in this folder.
 
 **To start**, tell me the site's address, and ask anything about the steps.
 
 ## A later visit
 
-When `ora-markdown/<host>/plan.md` already exists, don't repeat the whole guide. Say in two or three
+When `improve-for-agents/<host>/plan.md` already exists, don't repeat the whole guide. Say in two or three
 lines where the last visit stopped (its date and step, from the plan file), that a new loop starts with
 a fresh baseline, and ask whether to go on. Quote the old plan only as history ("the last visit
 found..."): run "Before you start" and step 1's reads again before you say where things stand today.

@@ -25,8 +25,8 @@ command below that takes `<pageId>` takes this value.
    - `source`: `auto` or `edited`, and `editedAt` when it is an edit
 2. If `source` is `edited`, someone already edited this page. Show the person that edit and ask before
    you replace it.
-3. Save `content` as `ora-markdown/<host>/edits/<path-slug>.before.md`. This is the backup.
-4. Write the new Markdown as `ora-markdown/<host>/edits/<path-slug>.after.md`, starting from `content`
+3. Save `content` as `improve-for-agents/<host>/edits/<path-slug>.before.md`. This is the backup.
+4. Write the new Markdown as `improve-for-agents/<host>/edits/<path-slug>.after.md`, starting from `content`
    and changing only what the approved cards say.
 5. Show the person the diff between the two files if the cards did not already show it word for word.
 
@@ -36,9 +36,9 @@ The text goes in a JSON body. Build it from the file so quotes and new lines sur
 
 ```bash
 node -e 'const fs=require("fs");fs.writeFileSync(process.argv[2],JSON.stringify({content:fs.readFileSync(process.argv[1],"utf8")}))' \
-  ora-markdown/example.com/edits/docs-retention.after.md ora-markdown/example.com/edits/docs-retention.body.json
+  improve-for-agents/example.com/edits/docs-retention.after.md improve-for-agents/example.com/edits/docs-retention.body.json
 ora front pages agent-version update example.com L2RvY3MvcmV0ZW50aW9u \
-  --file ora-markdown/example.com/edits/docs-retention.body.json --json
+  --file improve-for-agents/example.com/edits/docs-retention.body.json --json
 ```
 
 Agents get the edit verbatim wherever the site serves the page's Markdown, even when the site's Markdown
@@ -66,7 +66,7 @@ If either still shows the old text after the wait, say so. Don't publish again: 
 
 ## The edit log
 
-Append one entry per published edit to `ora-markdown/<host>/edits.json`:
+Append one entry per published edit to `improve-for-agents/<host>/edits.json`:
 
 ```json
 {

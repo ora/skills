@@ -14,7 +14,7 @@
 
 ## Reading the results
 
-Everything comes from `ora-markdown/<host>/results-<n>/`, where `<n>` is the measurement's place in
+Everything comes from `improve-for-agents/<host>/results-<n>/`, where `<n>` is the measurement's place in
 the loop (1 for the baseline):
 
 1. `summary.json`: facts covered, contradicted and missing, gaps asserted and acknowledged, per prompt

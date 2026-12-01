@@ -18,7 +18,7 @@ is 9 runs. Every measurement of the loop sends the same prompts, word for word, 
 (`intents.json`, frozen in step 2). Otherwise the before and after measure different things.
 
 This skill doesn't create intents in Ora Studio and never calls `ora intents` or `ora goals`. The
-prompts, the ground truth and the results all live in `ora-markdown/<host>/`, and judges you start
+prompts, the ground truth and the results all live in `improve-for-agents/<host>/`, and judges you start
 label the answers (`judge.md`).
 
 ## Before every measurement
@@ -109,7 +109,7 @@ reached. These runs measure an outage, not the Markdown.
 
 ## The files
 
-Everything for measurement `<n>` (1 for the baseline) goes in `ora-markdown/<host>/results-<n>/`:
+Everything for measurement `<n>` (1 for the baseline) goes in `improve-for-agents/<host>/results-<n>/`:
 
 - `journeys.json`: each prompt id with its `journeyId`, its run ids by agent, and when it was launched
 - `runs/`: each run's trajectory

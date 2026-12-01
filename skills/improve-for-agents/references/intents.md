@@ -14,7 +14,7 @@
 
 An intent is one job a real user brings to the site ("choose an analytics tool that keeps data for two
 years"), with the prompts that ask for it and the ground truth a right answer must hold. Here it is a file
-in `ora-markdown/<host>/`, not an Ora Studio intent: never call `ora intents` or `ora goals`. Take
+in `improve-for-agents/<host>/`, not an Ora Studio intent: never call `ora intents` or `ora goals`. Take
 intents from, in this order:
 
 1. What agents actually asked or failed at: `ora front questions list` with `--limit 100` and every
@@ -38,7 +38,7 @@ so lean on 2 and 3 as well.
 
 ### Reusing an intent
 
-When `ora-markdown/<host>/intents.json` exists from an earlier loop, offer its intents first. Their
+When `improve-for-agents/<host>/intents.json` exists from an earlier loop, offer its intents first. Their
 earlier results are history, not the before: the loop's baseline is always a fresh measurement. Before
 reusing one, check each fact of its ground truth against the pages today (as in "Checking the
 ground truth"). A site changes: "no plan
@@ -76,7 +76,7 @@ intent about something the site never covers measures the gap, not the content.
 The prompt is all the agent sees. What a right answer holds lives in the ground truth, which only the
 judges read (`judge.md`). Capture it live while you draft the prompts, check it ("Checking the ground
 truth"), and show it at the step 2 checkpoint. Save it, for each prompt, in
-`ora-markdown/<host>/ground-truth.json`:
+`improve-for-agents/<host>/ground-truth.json`:
 
 ```json
 {
@@ -154,7 +154,7 @@ check three things:
 
 A fact passes only when you fetched its source and found its quote. Never mark a fact `ok` without a
 fetch. Also flag each prompt with fewer than 3 facts. Fix or drop each fact that fails, and check it again.
-Save the result in `ora-markdown/<host>/ground-truth-check.json`, with the date and, per fact: `id`,
+Save the result in `improve-for-agents/<host>/ground-truth-check.json`, with the date and, per fact: `id`,
 `ok`, `found_in` (`visible`, `raw_only`, `script` or none), `status` and `url`. Write a small script for this
 rather than checking by eye, and keep it with the results so a later loop can run it again.
 
@@ -168,7 +168,7 @@ person something is not there, show the command and its count.
 
 `ora agents` lists the agents the organization can run (harness and model, with `available`). Pick
 them with the person in step 2 and keep the same set for the whole loop. Then write
-`ora-markdown/<host>/intents.json`:
+`improve-for-agents/<host>/intents.json`:
 
 ```json
 {
@@ -198,7 +198,7 @@ Once the person approves:
 
 1. Set `"frozen": "<date>"` in `intents.json`, `ground-truth.json` and the plan file.
 2. Write in the plan file the sha256 of both files (`shasum -a 256 intents.json ground-truth.json`)
-   and the two judge models (`judge.md`, "The judges").
+   and the two judges' exact model ids and effort (`judge.md`, "The judges").
 3. Before every measurement and every judging, compute both hashes again and compare them with the
    plan file. When one differs, stop and tell the person what changed: a changed prompt or fact means
    a new intent and a new baseline, never an edit in the middle of a loop.
@@ -213,7 +213,8 @@ Otherwise the before and after numbers measure different things.
 An edit you publish changes exactly the facts its card names, and you know which. After step 6, update
 those facts only, in a new version of the ground truth, before the next measurement:
 
-1. For each edit in `edits.json`, take the facts and gaps its card targeted. A gap the edit answers
+1. For each edit in `edits.json`, take the facts and gaps its card targeted. Only those ids may change:
+   moving any other fact after the baseline moves the goalposts. A gap the edit answers
    becomes a fact with a new id (`P7-g1` becomes `P7-f4`, say), and `P7-g1` leaves `not_public`; the
    other gaps keep their ids. A fact the edit corrects keeps its id and gets the new quote. A gap the edit
    answers only in part splits: the answered part becomes a fact with a new id, and the rest stays a

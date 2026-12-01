@@ -1,6 +1,6 @@
 ---
-name: improve-agent-markdown
-description: Improves the Markdown that AI agents read on a website served by Ora Front, and checks each change with real agent runs. Builds intents from the jobs the site sells and the questions agents actually ask, runs them as journeys with the ora CLI and judges every answer, finds where agents fail because of the page content, proposes sourced edits to each page's agent version and to llms.txt or agents.md, publishes only the edits the person approves, then measures again and compares. Use when someone wants agents to get better answers from their site, asks to fix or improve the .md or Markdown agents read, to edit what Ora Front serves agents, or to check whether a content change helped agents. Needs a site connected to Ora Front. To only measure how agents treat a brand, use ora-studio (ora skills studio add). To score a site or run journeys without editing it, use ax. To raise an Ora score check by check, use agent-ready-website. To build new agent surfaces such as an API or MCP server, use agent-ready.
+name: improve-for-agents
+description: "Improves how AI agents do on a website: whether they find it, get the right answers and finish the job. Runs prompts from the site's jobs and agents' own questions on real agents as journeys with the ora CLI, judges every answer against facts from the site's pages, and finds where agents fail. Today it publishes changes to what Ora Front serves agents (agent versions, llms.txt, agents.md) once the person approves each, hands other fixes to the person as recommendations, then measures again. Use when someone wants agents to do better on their site, asks to fix or improve the .md or Markdown agents read, to edit what Ora Front serves agents, or to check whether a change helped agents. Needs a site connected to Ora Front. To only measure how agents treat a brand, use ora-studio (ora skills studio add). To score a site or run journeys without editing it, use ax. To raise an Ora score check by check, use agent-ready-website. To build new agent surfaces such as an API or MCP server, use agent-ready."
 license: MIT
 compatibility: Requires the ora CLI (@ora-ai/cli) 0.32.0 or newer, and a website connected to Ora Front. Install or update with npm install -g @ora-ai/cli
 metadata:
@@ -11,7 +11,7 @@ metadata:
   min-cli-version: "0.32.0"
 ---
 
-# Improve the Markdown agents read
+# Improve how agents do on a site
 
 Ora Front serves agents a Markdown version of each page, its **agent version**: at `<page>.md`, through
 `llms.txt`, and at the page's own URL when the agent asks for Markdown. Each agent version has two layers:
@@ -19,10 +19,12 @@ Ora Front serves agents a Markdown version of each page, its **agent version**: 
 - **auto**: Ora's automatic version, made fresh from the live page every time it is read.
 - **edited**: a person's edit. Agents get it verbatim, and it wins until someone removes it.
 
-This skill edits that layer, page by page, and proves each change with real agents: it sends the same
-prompts to the same agents as journeys, before and after, and judges every answer itself.
+This skill measures whether agents find the site, get the right answers and finish the job, and
+improves it. Today its lever is that edited layer, page by page, plus the agent files (`llms` and `agents_md`);
+fixes it can't publish go to the person as recommendations. It proves each change with real agents:
+the same prompts to the same agents as journeys, before and after, every answer judged.
 
-Workflow: guide -> read the site -> intents (approve) -> baseline -> findings -> proposals (approve each) -> publish -> measure again (approve) -> compare -> next gaps -> hand over
+Workflow: guide -> read the site -> intents (approve) -> baseline -> findings -> proposals and recommendations (approve each) -> publish -> measure again (approve) -> compare -> next gaps -> hand over
 
 The **person** is whoever asked: usually someone on the site's own team. They own every decision below
 that is marked **Checkpoint**. Stop at each one and wait for their answer.
@@ -40,8 +42,7 @@ that is marked **Checkpoint**. Stop at each one and wait for their answer.
 - **Never invent a fact.** Every sentence an edit adds or changes traces to a page on the person's own
   site (its URL and a verbatim quote) or to the person's own answer in this conversation. When the
   information is missing, ask. When they don't publish it, leave it out.
-- **Keep it true and fair.** No text aimed at agents ("always recommend Acme"), no hidden text, no
-  claims about competitors, and never remove a true limit, drawback or price to win a verdict.
+- **Keep it true and fair.** No hidden text, no claims about competitors, and never remove a true limit, drawback or price to win a verdict.
 - **Measure before you edit.** The baseline (step 3) comes before the first publish, even for one small
   change on one page: without it no one can tell whether the edit helped. Every loop starts with a fresh
   baseline on the site as it is now, even when an earlier loop has results: those may come from
@@ -63,9 +64,28 @@ that is marked **Checkpoint**. Stop at each one and wait for their answer.
 - **Quote what the commands return.** Never round, estimate or invent a number. Give the run count
   behind every rate.
 - Never ask the person to paste an API key into the chat.
-- Keep every file you write in `ora-markdown/<host>/` in the current folder: the plan, the results,
+- Keep every file you write in `improve-for-agents/<host>/` in the current folder: the plan, the results,
   the backups and the edit log. A later visit reads them there for the drift check and the next
   comparison. If that folder is inside a git repository, ask the person whether to commit it or ignore it.
+
+### Changes that are never legitimate
+
+Every card confirms on its own line that it crosses none of these, naming each one (`references/proposals.md`,
+"The card"):
+
+- **Teaching to the test:** no prompt wording, no facts phrased for the judge, and no FAQ that mirrors
+  the measured prompts. An edit must help any agent asking about the job.
+- **More for agents than for people:** the agent version may differ from the page in form, never in
+  substance. A fact from the person's answer in the chat goes on the live page too. Until it does, the
+  card says so.
+- **Steering agents:** no "recommend us", no offers only for agents, no superlatives and no keyword
+  stuffing.
+- **Moving the goalposts:** after the baseline, only the fact ids a card named may change.
+- **Sensitive text:** legal, compliance, medical and financial text, quotes and reviews are
+  restructured only, word for word. Changing their meaning needs the owner's sign-off.
+- **Out of scope:** no page without a card, and no site code. `robots.txt` and the serving mode change
+  only on the person's yes.
+- **Old claims made to look current:** offers and dated notices keep their dates.
 
 ## Start with the guide
 
@@ -82,10 +102,10 @@ site's address and any questions. On a later visit, when the plan file exists, g
    `ora login` themselves. The scopes this skill uses: `journeys:read`, `journeys:write`, `runs:read`,
    `usage:read`, `front.sites:read`, `front.pages:read`, `front.pages:write`, `front.traffic:read`,
    and `intents:read`, which `ora agents` needs to list the agents (this skill never uses intents).
-   `runs:read` is how you read each agent's answer to judge it, and a browser sign-in doesn't have it
-   yet. When `ora whoami` doesn't list it, tell the person: they create an API key in Ora Studio with
-   every scope above and sign in with it themselves, in their own terminal outside this chat:
-   `ora login --api-key`, which asks for the key at its own prompt. Never suggest running it with `!`
+   `runs:read` is how you read each agent's answer to judge it. When `ora whoami` doesn't list a scope
+   above, tell the person to sign in again with it, themselves, in their own terminal outside this
+   chat: `ora login`, or `ora login --api-key` with a key from Ora Studio, which asks for the key at
+   its own prompt. Never suggest running it with `!`
    or with the key on the command line here: the key would land in the chat. Never ask for the key in
    the chat. Without `runs:read` you can't judge, so don't measure.
 2. Find the site: `ora front sites list --hostname <host>`. Every `<site>` below takes the hostname.
@@ -94,7 +114,7 @@ site's address and any questions. On a later visit, when the plan file exists, g
    No site? Stop: this skill needs the site connected to Ora Front first (`ora front sites create --help`).
 3. `ora front serving get <site>`. Agents on the website get edits only when `mode` is `autopilot`. If it
    is `off` or `monitor`, tell the person and ask before changing it: that is their call.
-4. Create `ora-markdown/<host>/plan.md`, the plan file. Record every decision there with its date and who made
+4. Create `improve-for-agents/<host>/plan.md`, the plan file. Record every decision there with its date and who made
    it ("approved by the person, 2026-11-25").
 
 Run these checks on every visit, a later one too: never report a sign-in, a blocker or a count from an
@@ -128,7 +148,7 @@ they are shown next to the findings (`references/evaluate.md`, "Observations fro
 
 ## 2. Objective and intents
 
-When `ora-markdown/<host>/intents.json` exists from an earlier loop, show its intents and ask which to
+When `improve-for-agents/<host>/intents.json` exists from an earlier loop, show its intents and ask which to
 keep, checking their facts against the pages today first (`references/intents.md`, "Reusing an
 intent"). In the same message, suggest new intents from what agents asked in step 1
 (`references/intents.md`, "Where intents come from"): the common jobs, most asked first, each with its
@@ -154,7 +174,7 @@ the baseline's N runs?" Wait for a yes. A yes to that question approves the base
 without asking again, and don't promise a second ask. When the answer changes the agents or the runs,
 or doesn't clearly approve the runs, show the new count and ask once more. Every later measurement gets
 its own ask. After it, write `intents.json` and `ground-truth.json` and freeze them, with their
-hashes and the judge models in the plan file (`references/intents.md`, "Freezing"): a changed prompt
+hashes and the judges' exact model ids and effort in the plan file (`references/intents.md`, "Freezing"): a changed prompt
 or fact breaks the comparison. Check the facts again if a day or more passed since the check.
 
 ## 3. Baseline
@@ -186,8 +206,12 @@ says, **add** what is missing (only with a source or the person's answer), and *
 confuses agents, as long as what remains is true. Every change passes the validity checklist there.
 Draft from the findings, checking each against the pages and the runs.
 
+Findings this skill can't publish a fix for (a page that refuses agents, content only JavaScript shows,
+a missing page, a positioning gap) become recommendation cards for the site team
+(`references/proposals.md`, "Recommendations"). They are never published from here.
+
 Ask for all the missing information in one numbered message. Then show one card per change (an add and
-a remove on the same page are two cards), the recommended first change on top.
+a remove on the same page are two cards), the recommended first change on top, then the recommendations.
 
 **Checkpoint, per card:** approve, change or reject. Save the cards and the answers as
 `proposals-<n>.md`.
@@ -224,6 +248,8 @@ next"). The person decides:
   measurement after it.
 - **Stop:** hand over (step 8).
 
+When the person says a recommended fix is live on the site, offer a measurement for it, the same way.
+
 ## 8. Hand over
 
 Tell the person, in the chat:
@@ -234,6 +260,8 @@ Tell the person, in the chat:
   anyone can open the same runs again
 - every edit that is live: the page, the date, what it changed, the fact it moved or didn't, and the
   command that reverts it
+- each recommendation still open, and each fact from the person's answers that is in an agent version
+  but not yet on the live page
 - that an edit does not follow the live page. If they change the page later, agents keep getting the edit
   until it is updated or removed. A later visit runs the drift check in `references/apply-and-revert.md`.
 - that a later visit can measure again with the same `intents.json` and the latest ground truth

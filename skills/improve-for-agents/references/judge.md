@@ -64,8 +64,11 @@ Two judges label every answer, each on its own, with the same rubric.
 - Where it can't, judge the inputs yourself in two separate passes, the second without reading the
   first. Tell the person the judging was done that way: two passes by one model agree more than two
   judges would.
-- Pick the two judge models at the baseline, write them in the plan file (`intents.md`, "Freezing"),
-  and use the same two for every judging of the loop. When one is no longer available, tell the
+- Pin the two judges at the baseline by exact model id and effort (`claude-opus-5-5`, high effort),
+  never by an alias such as "sonnet" or "opus": an alias moves to a newer model without notice. Write
+  both in the plan file (`intents.md`, "Freezing") and use the same two for every judging of the loop.
+  Where your harness starts subagents only by alias, ask each judge to state its exact model id in its
+  output file, record it, and check it matches at every later judging. When one is no longer available, tell the
   person: the comparison then mixes judges.
 - You also draft the edits, so never judge from memory of the runs or of what an edit was meant to do.
   The blind inputs are all a judge reads.
@@ -158,7 +161,7 @@ the fact's page today (`intents.md`, "Ground truth") before you quote a drop.
 {
   "measurement": 1,
   "judged_at": "2026-11-30",
-  "judges": "two subagents (claude-opus-5, claude-sonnet-5)",
+  "judges": "two subagents (claude-opus-5-5 high, claude-sonnet-5-5 high)",
   "agreement": { "facts": 0.91, "gaps": 0.88 },
   "runs": [
     {

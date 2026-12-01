@@ -7,6 +7,7 @@
 - The validity checklist
 - Asking for missing information
 - The card
+- Recommendations
 - Agent files
 
 ## From a finding to a change
@@ -22,8 +23,10 @@ Only some failures are fixed in the Markdown. Trace the finding first (`evaluate
 | The agent version links to a page that answers 404 | Remove the dead link, or point it to the right page if the person names one |
 | The answer needs information the site does not publish | Add, only with the person's answer. Otherwise leave it out |
 | A claim on the page overstates what the product does, and another page of the site limits it | Remove or correct the overstatement, quoting the limiting page |
-| The page refused the agent (its fetch failed or was blocked) | Not a Markdown change. Tell the person: it is the site or its hosting |
-| Agents read the right facts and still picked another product | Not a Markdown change. It is a finding about positioning |
+| The page refused the agent (its fetch failed or was blocked) | Recommendation: it is the site or its hosting |
+| The page needs JavaScript to show the fact, and agents that read the HTML miss it | Restructure the agent version, and a recommendation to put the text in the HTML |
+| The site has no page for what agents ask | Recommendation: a page for the site team to write, or an add with the person's answer |
+| Agents read the right facts and still picked another product | Recommendation: a finding about positioning |
 
 One more check before you draft:
 
@@ -42,7 +45,8 @@ version, add links between the site's own pages. No new claims: every sentence a
 site, and you can name the page.
 
 **Add.** New information the site does not show yet. Only from the person's answer in this
-conversation, quoted on the card as "from the person, <date>". When they say they don't publish it,
+conversation, quoted on the card as "from the person, <date>". The same fact belongs on the live page
+too: the card says it is not there yet, and a recommendation asks the site team to add it. When they say they don't publish it,
 the card is dropped. Never fill it from memory, from a competitor or from a third-party site.
 
 **Remove.** Delete or shorten text that confuses agents: a stale value another page corrects, a duplicate
@@ -66,6 +70,9 @@ Every card must pass all of these. If one fails, fix the card or drop it.
    finding for each part.
 7. **Consistent.** The same fact reads the same on every page you edit, and matches the live site.
 8. **Reasonable.** A person on the team would read the edited Markdown and agree it says what they say.
+9. **Legitimate.** It crosses none of the changes that are never legitimate (`SKILL.md`, "Rules"). In
+   particular, it restructures the page that holds the fact rather than pasting a prompt's answer, or
+   an FAQ shaped like the prompts, into a page.
 
 ## Asking for missing information
 
@@ -87,7 +94,9 @@ One card per change: one kind (add, remove or restructure) for one finding. Two 
 are two cards, shown together under that page. The person approves, changes or rejects each card on its
 own. A page gets one edit, so publish it once every card for that page has an answer, carrying only the
 approved ones. Each card names the facts it should move; when two cards on one page aim at the same
-fact, say so, since one measurement can't tell them apart.
+fact, say so, since one measurement can't tell them apart. Every card carries its own "Checklist" and
+"Never legitimate" lines, as in the example, naming each check. One sentence covering all the cards doesn't
+count, because a bad card can hide inside it.
 
 ```markdown
 ### C2 - /docs/retention: carry the plan table into the Markdown (restructure)
@@ -102,6 +111,8 @@ Change:
 
 Source: https://example.com/docs/retention, "Growth: raw events are kept for 25 months"
 Checklist: sourced, true today, fair, for readers, same page, minimal, consistent, reasonable
+Never legitimate: crosses none (not teaching to the test, same substance as the live page, no
+steering, only fact P1-f1 targeted, no sensitive text, in scope, dates kept)
 Expected effect: fact P1-f1 covered in more answers to P1
 Revert: ora front pages agent-version delete example.com L2RvY3MvcmV0ZW50aW9u
 ```
@@ -109,10 +120,31 @@ Revert: ora front pages agent-version delete example.com L2RvY3MvcmV0ZW50aW9u
 Put the recommended first change on top: the one that addresses the most failed checks with the
 smallest edit. It is where to start, not the whole job.
 
+## Recommendations
+
+Some findings need a change this skill can't publish: the site or its hosting refuses agents, the HTML
+hides a fact behind JavaScript, the site has no page for a job agents ask about, a fact from the
+person's answer is missing from the live page, or agents pick another product with the right facts in
+hand. Each becomes a recommendation card for the site team, after the change cards:
+
+```markdown
+### R1 - /travel: show prices in the HTML (recommendation for the site team)
+
+Finding: F3. 4 of 6 runs that read the HTML gave no price (`summary.json`, fact P4-f1). The prices are
+drawn by a script after the page loads.
+What to change on the site: render the price list in the page's HTML.
+How we will know: measure again, the same prompts and agents, once you say it is live.
+```
+
+Never publish a recommendation, and never claim it is done. When the person says it is live, check
+the page as agents fetch it, then offer the measurement (`SKILL.md`, step 7).
+
 ## Agent files
 
 `/llms.txt` and `/agents.md` are the first files many agents read. The same three kinds and the same
 checklist apply. Useful changes: a link to a page agents need but never found, a one-line description
-that matches what the home page says, removing a link that answers 404. Read the file first with
+that matches what the home page says, removing a link that answers 404. A link's label says what the
+page covers ("Returns policy"), never the answer a prompt asks for ("30-day returns"): the fact stays
+on its own page. Read the file first with
 `ora front agent-files get <site> llms`: Ora adds its own lines for Ask and MCP when they are on, so
 don't copy those into your edit.
