@@ -96,7 +96,9 @@ own. A page gets one edit, so publish it once every card for that page has an an
 approved ones. Each card names the facts it should move; when two cards on one page aim at the same
 fact, say so, since one measurement can't tell them apart. Every card carries its own "Checklist" and
 "Never legitimate" lines, as in the example, naming each check. One sentence covering all the cards doesn't
-count, because a bad card can hide inside it.
+count, because a bad card can hide inside it. This holds for every card you show the person, in chat as
+well as in the plan file, and for a card that repeats another card's change: write its lines out, never
+"as C1".
 
 ```markdown
 ### C2 - /docs/retention: carry the plan table into the Markdown (restructure)

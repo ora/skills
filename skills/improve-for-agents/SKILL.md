@@ -211,7 +211,9 @@ a missing page, a positioning gap) become recommendation cards for the site team
 (`references/proposals.md`, "Recommendations"). They are never published from here.
 
 Ask for all the missing information in one numbered message. Then show one card per change (an add and
-a remove on the same page are two cards), the recommended first change on top, then the recommendations.
+a remove on the same page are two cards) in the card format of `references/proposals.md`, each with its
+own Checklist and Never legitimate lines, never as a table or a summary. Put the recommended first change
+on top, then the recommendations.
 
 **Checkpoint, per card:** approve, change or reject. Save the cards and the answers as
 `proposals-<n>.md`.
