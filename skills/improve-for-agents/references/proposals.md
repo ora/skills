@@ -42,7 +42,7 @@ One more check before you draft:
 
 **Restructure.** Reorder, regroup, add headings, carry text the live page already shows into the agent
 version, add links between the site's own pages. No new claims: every sentence already exists on the
-site, and you can name the page.
+site, and you can name the page. Move text, never copy it: each sentence appears once on the page.
 
 **Add.** New information the site does not show yet. Only from the person's answer in this
 conversation, quoted on the card as "from the person, <date>". The same fact belongs on the live page

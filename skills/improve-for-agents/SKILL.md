@@ -1,6 +1,6 @@
 ---
 name: improve-for-agents
-description: "Improves how AI agents do on a website: whether they find it, get the right answers and finish the job. Runs prompts from the site's jobs and agents' own questions on real agents as journeys with the ora CLI, judges every answer against facts from the site's pages, and finds where agents fail. Today it publishes changes to what Ora Front serves agents (agent versions, llms.txt, agents.md) once the person approves each, hands other fixes to the person as recommendations, then measures again. Use when someone wants agents to do better on their site, asks to fix or improve the .md or Markdown agents read, to edit what Ora Front serves agents, or to check whether a change helped agents. Needs a site connected to Ora Front. To only measure how agents treat a brand, use ora-studio (ora skills studio add). To score a site or run journeys without editing it, use ax. To raise an Ora score check by check, use agent-ready-website. To build new agent surfaces such as an API or MCP server, use agent-ready."
+description: "Improves how AI agents do on a website: whether they find it, get the right answers and finish the job. Runs prompts from the site's jobs and agents' own questions on real agents as journeys with the ora CLI, judges every answer against facts from the site's pages, and finds where agents fail. Today it publishes each change the person approves to what Ora Front serves agents (agent versions, llms.txt, agents.md), hands other fixes over as recommendations, then measures again. Use when someone wants agents to do better on their site, asks to fix or improve the .md or Markdown agents read, or to check whether a change helped agents. Needs a site connected to Ora Front. Instead: to only measure how agents treat a brand, use ora-studio (ora skills studio add); to score a site or run journeys without editing it, ax; to raise an Ora score check by check, agent-ready-website; to build new agent surfaces such as an API or MCP server, agent-ready."
 license: MIT
 compatibility: Requires the ora CLI (@ora-ai/cli) 0.32.0 or newer, and a website connected to Ora Front. Install or update with npm install -g @ora-ai/cli
 metadata:
@@ -225,6 +225,10 @@ page, what agents now get from it, that the HTML page hasn't changed (people in 
 
 Then update the facts the published edits change, and only those, in a new version of the ground truth
 for the next measurement (`references/intents.md`, "Updating facts after a publish").
+Before that, tell the person you only know the changes the skill published, and ask whether they changed
+anything on the site or in Ora Front by hand during this work, and exactly what. Check each change they
+report on its page, and log it in `edits.json` as an edit by the person, with the facts it changes, so
+those facts update with the rest.
 
 ## 7. Measure again and compare
 
