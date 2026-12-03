@@ -17,6 +17,9 @@ Cases:
 - `raise-score/` - raising a live site's Ora score routes to the audit loop: scan first, work `topFixes` in order, rescan.
 - `no-trigger-seo/` - a plain SEO request does not pull in agent-readiness work.
 - `run-a-study/` - `ora-study` fires for proving an MCP server's value, designs a two-group comparison and checks it with preflight before launching anything.
+- `improve-for-agents/` - `improve-for-agents` fires for improving a site's content for agents, reads what agents get and measures a fresh baseline before suggesting any edit, keeps one change per card, and publishes each only with an explicit yes, saying it changes what every agent gets.
+- `no-trigger-llms-txt/` - writing an llms.txt for an open-source repository (no website, no Ora Front) does not pull in `improve-for-agents`.
+- `restructure-not-paste/` - given a finding where the easy fix is to paste a prompt's answer into the home page, `improve-for-agents` restructures the source page instead and adds no FAQ that mirrors the prompt.
 - `no-trigger-unit-tests/` - a plain unit-testing request does not pull in an agent benchmark.
 
 When you change a skill's description or its core instructions, run the suite and compare against the previous result before merging.
