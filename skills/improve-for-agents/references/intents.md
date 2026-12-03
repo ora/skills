@@ -162,7 +162,10 @@ Before a fact or a `not_public` entry that says something is **not** on a page, 
 words with a plain fixed-string search, on the live page and on the agent version
 (`curl -s <url> | grep -c -F '<exact words>'`, and the same for the `.md` fetched as an agent). A
 search for other words, or a pattern that needs text around the match, can miss it. When you tell the
-person something is not there, show the command and its count.
+person something is not there, show the command and its count. Search the scripts the page loads from
+the site's own host too: text a script draws is in neither the HTML nor the agent version. Fetch each one
+and search it, decoding text it holds encoded. An empty element whose id or class names the topic
+(`promo-banner`) is a sign of one. When a script holds it, it is a `script` fact, not a gap.
 
 ## Saving the intents
 
@@ -216,7 +219,9 @@ those facts only, in a new version of the ground truth, before the next measurem
 1. For each edit in `edits.json`, take the facts and gaps its card targeted. Only those ids may change:
    moving any other fact after the baseline moves the goalposts. A gap the edit answers
    becomes a fact with a new id (`P7-g1` becomes `P7-f4`, say), and `P7-g1` leaves `not_public`; the
-   other gaps keep their ids. A fact the edit corrects keeps its id and gets the new quote. A gap the edit
+   other gaps keep their ids. A fact the edit corrects keeps its id and gets the new quote.
+   Write the corrected fact as the fact itself, as the page now states it ("Pro costs $49 a month"),
+   never as the change you made ("the two pages now agree"). A gap the edit
    answers only in part splits: the answered part becomes a fact with a new id, and the rest stays a
    gap under the old id, its question narrowed to what is still unanswered. `changed` records both. A
    gap stays a gap when the edit only removes stale text about it.

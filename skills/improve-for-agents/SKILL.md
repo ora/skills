@@ -212,7 +212,8 @@ a missing page, a positioning gap) become recommendation cards for the site team
 
 Ask for all the missing information in one numbered message. Then show one card per change (an add and
 a remove on the same page are two cards) in the card format of `references/proposals.md`, each with its
-own Checklist and Never legitimate lines, never as a table or a summary. Put the recommended first change
+own Checklist and Never legitimate lines, never as a table or a summary. Show them in full in chat even
+when they are also saved to a file: the person approves what they read. Put the recommended first change
 on top, then the recommendations.
 
 **Checkpoint, per card:** approve, change or reject. Save the cards and the answers as
