@@ -25,10 +25,10 @@ Two ways to use it:
 Prefer the ax CLI when a shell is available (zero install, no account):
 
 ```bash
-npx ax@0.12 audit https://<your-site> --json > /tmp/ora-audit-1.json
+npx ax@0.15 audit https://<your-site> --json > /tmp/ora-audit-1.json
 ```
 
-The `@0.12` pin matches this playbook to the CLI release line it
+The `@0.15` pin matches this playbook to the CLI release line it
 documents. If npx reports no matching version, the CLI for this playbook is
 not published yet - use the MCP or REST path below instead of an older CLI.
 
@@ -55,7 +55,7 @@ audit a publicly reachable deployment of the same code (e.g. a preview
 deployment). To audit localhost itself, bring your own tunnel:
 
 ```bash
-npx ax@0.12 audit localhost:3000 --tunnel-cmd 'ngrok http 3000 --log stdout'
+npx ax@0.15 audit localhost:3000 --tunnel-cmd 'ngrok http 3000 --log stdout'
 ```
 
 Any tunnel tool works - pass a command that exposes the local server and
@@ -138,7 +138,7 @@ Grouped by scoring layer; tier groupings are advisory (see Step 3).
 - `agent-instruction` - Tell agents when to reach for you: add a 'when to use this' section to your llms.txt (or a dedicated agent-instructions file) that names your best-fit use cases and how an agent should call you. Be specific about the jobs you are right for - generic marketing copy does not read as guidance.
 - `metadata-completeness` - Add all four signals to your homepage: <link rel="canonical"> pointing to the page on your own site, <html lang="...">, <meta property="og:image">, and <meta property="og:type">. Agents use these for entity resolution and attribution.
 - `trust-anchors` - Publish real /about, /contact, and /privacy pages with at least 500 characters of content each. These are the pages AI agents check to verify your business is legitimate before recommending you.
-- `openapi-spec` - Publish an OpenAPI (Swagger) specification at /openapi.json or /api/openapi.yaml. This is how agents understand your API surface automatically.
+- `openapi-spec` - Publish an OpenAPI (Swagger) specification at /openapi.json, or link it from your llms.txt or /.well-known/api-catalog. This is how agents understand your API surface automatically.
 
 **Recommended:**
 
@@ -160,7 +160,7 @@ Grouped by scoring layer; tier groupings are advisory (see Step 3).
 - `a2a-agent-card` - Publish an Agent-to-Agent (A2A) agent card at /.well-known/agent-card.json describing your agent's capabilities, skills, and contact endpoint.
 - `skills-sh-listed` - Publish agent skills on skills.sh so AI agents can discover your product's capabilities. Create a SKILL.md in your GitHub repo and register it with 'npx skills add'. See skills.sh/docs.
 - `pricing-md` - Create a /pricing.md file with your pricing tiers, features, and limits in plain markdown. This lets AI agents compare costs and recommend plans without scraping HTML pricing pages.
-- `nlweb-schema-feeds` - Add a schemamap: directive to robots.txt pointing to a Schema Map XML file listing your structured data feeds (JSONL/RSS). See the NLWeb Schema Feeds spec.
+- `nlweb-schema-feeds` - Add a schemamap: directive to robots.txt pointing to a Schema Map: a sitemap-format <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:sf="http://schema.org/schemas/schemafeed/0.1"> whose <url> entries each give a feed's <loc> and an <sf:contentType> (structuredData/schema.org for a JSON Lines file of schema.org objects, structuredData/rss for an RSS feed). See the Schema Feeds spec (SCHEMA_SPEC.md in github.com/nlweb-ai/website).
 - `mcp-well-known-discovery` - List each MCP server's card, hosted on your own domain, in /.well-known/ai-catalog.json, the document MCP clients fetch for discovery (ARD crawlers read the same catalog at /.well-known/ard.json), and serve the card at <server URL>/server-card, or name the server URL in llms.txt, so agents can find the server without anyone typing its URL in.
 - `link-headers-discovery` - Add HTTP Link: response headers (RFC 8288) advertising your sitemap, markdown alternates, API service descriptions, and API catalog. Example: Link: </sitemap.xml>; rel="sitemap", </index.md>; rel="alternate"; type="text/markdown".
 - `markdown-url-fallback` - Let agents fetch markdown by appending .md to page URLs. Required for any credit: serve a markdown homepage at /index.md. For full credit (2/2): also serve a .md twin for each content page (e.g. /docs/auth -> /docs/auth.md). Content-Type should be text/markdown and the body should start with a top-level heading (not HTML).
@@ -172,7 +172,7 @@ Grouped by scoring layer; tier groupings are advisory (see Step 3).
 - `code-fence-validity` - Close every fenced code block (``` or ~~~) in your served markdown. CommonMark treats everything after an unclosed fence as code, so an agent parsing the document silently loses the rest of it. Count fence lines per file - the total must be even.
 - `api-catalog-rfc9727` - Publish an API catalog at /.well-known/api-catalog per RFC 9727. Serve it with Content-Type: application/linkset+json;profile="https://www.rfc-editor.org/info/rfc9727" and include a 'linkset' array with item entries pointing to your OpenAPI specs and service descriptions.
 - `markdown-negotiation` - Pick one: (a) return Content-Type: text/markdown on GET <homepage> when the request sends Accept: text/markdown, or (b) publish a static /llms.md, /auth.md, or /agents.md file at your root with real markdown content. Option (b) is usually a single static file. This is the cold-discovery path for agents that land at your homepage from web search without reading llms.txt first.
-- `agent-ua-markdown` - Optionally detect AI-bot User-Agents (GPTBot, ClaudeBot, PerplexityBot) server-side and serve them a markdown representation of the page directly, even when they send Accept: text/html. Verify with `curl -A "ClaudeBot/1.0" https://yourdomain.com/` - a markdown body earns this bonus. Accept-header negotiation is scored separately.
+- `agent-ua-markdown` - Optionally recognize the AI agents that fetch a page for a person (ChatGPT-User, Claude-User, Perplexity-User) and send them a markdown version when they accept any format (Accept: */*). An agent that asks for HTML (Accept: text/html) should still get HTML. Verify with `curl -A "Claude-User/1.0" -H "Accept: */*" https://yourdomain.com/` (markdown) and the same with `-H "Accept: text/html"` (HTML). Accept-header negotiation for text/markdown is scored separately.
 
 ### Usability (40 pts) - Can agents use you?
 
@@ -197,7 +197,7 @@ Grouped by scoring layer; tier groupings are advisory (see Step 3).
 - `mcp-oauth-metadata` - Publish RFC 8414 authorization server metadata with issuer, authorization_endpoint, and token_endpoint so agents can authenticate without hardcoded URLs. For client registration, advertise client_id_metadata_document_supported (CIMD) - Dynamic Client Registration is deprecated and worth keeping only as a compatibility path.
 - `mcp-pkce-s256` - Support PKCE with S256 code challenge method in your OAuth server. Add 'S256' to code_challenge_methods_supported in your authorization server metadata.
 - `onboarding-friction` - Offer a free tier or trial, self-serve API key generation, and a sandbox environment. Agents can't fill out 'contact sales' forms.
-- `mcp-error-handling` - Return structured JSON-RPC errors (with code and message) when agents call invalid tools or pass bad arguments. Don't crash or return empty responses.
+- `mcp-error-handling` - When an agent calls a tool your MCP server doesn't have, or sends a malformed request, return a JSON-RPC error with a code and a message (-32602 for an unknown tool). When the tool exists but the arguments are wrong, return a tool result with isError set to true and a message that says what to fix, so the agent can retry. Don't crash or return an empty response.
 - `mcp-transport-modern` - Upgrade your MCP server from legacy SSE to Streamable HTTP transport. HTTP+SSE is formally deprecated with a year-long offramp; Streamable HTTP is the current standard and supports bidirectional communication.
 - `webmcp-schema-validity` - Give every tool an inputSchema that is a valid JSON Schema object, so an agent can build arguments the tool accepts.
 - `webmcp-schema-quality` - Describe each tool in a sentence that says what it does and returns, and give every parameter in inputSchema a description. Keep both short: Chrome's WebMCP guidance suggests size limits for each.
@@ -254,7 +254,7 @@ Grouped by scoring layer; tier groupings are advisory (see Step 3).
 - `pap-endpoint-enforcement` - Reject agents that send no credentials in the shape PAP defines. Your token endpoint answers a refresh_token grant carrying a refresh token you never issued with invalid_grant or invalid_client, never unsupported_grant_type, since every issuer supports that grant. Your conversation endpoint answers a request without the Poppy-Session header with 400 and `{"error": "invalid_session"}`. An MCP server that needs a token answers a request without one with 401 and a challenge carrying resource_metadata, the URL of its RFC 9728 metadata. Your browser_session_endpoint page, loaded with a plain GET, is an HTML form carrying a one-time code, sets a cookie tying the code to that browser with SameSite Strict or Lax and a __Host- name, so other hosts on your domain cannot set it, and sends Cache-Control: no-store, frame-ancestors 'none' or X-Frame-Options: DENY, and a Cross-Origin-Opener-Policy that severs the opener. That endpoint answers a form submitting a code it never issued with an error status and no cookie, and {browser_session_endpoint}/authorize answers a code sent without a Poppy-Session header with 400 invalid_session. If you list a website operations endpoint (operations version 3), it answers a request without the Poppy-Session header with 400 invalid_session too. When you rate-limit a request, answer 429 with a Retry-After header. Answer the token, revocation and device authorization endpoints, your APIs, {browser_session_endpoint}/authorize, and the conversation, tasks, feedback and extension endpoints at the address you publish, without redirects, since an agent sends no token, Session JWT, assertion or credentials to the URL one redirects to. Spec: https://personalagentprotocol.org/docs/1.0/spec
 - `pap-cross-protocol` - Keep poppy.json consistent with your other agent surfaces: list the same MCP server and organization as your ARD catalog (/.well-known/ard.json), and, when one issuer serves both PAP and auth.md, list every grant both protocols send to its token endpoint in grant_types_supported. Publish a poppy.json on every domain your issuer lists in protected_resources, naming no other issuer, and point every 401 at the same resource_metadata URL. Spec: https://personalagentprotocol.org/docs/1.0/spec
 - `nlweb-ask` - Implement the NLWeb protocol (v0.55) with a POST /ask endpoint that accepts a JSON body with the question in query.text and returns JSON with _meta (response_type, version) plus a results array, or a failure with an error code. See github.com/nlweb-ai/website/blob/main/NLWEBSPEC.md.
-- `nlweb-streaming` - Add SSE streaming to your NLWeb /ask endpoint. Accept prefer.streaming: true and respond with Content-Type: text/event-stream using the NLWeb v0.55 events (start, result, error, complete).
+- `nlweb-streaming` - Optional: streaming is the caller's choice in NLWeb, and an answer without streaming is fully conformant. If you offer it, accept prefer.streaming: true and respond with Content-Type: text/event-stream using the NLWeb v0.55 events (start, result, error, complete).
 - `mcp-server-card` - Publish a server card for each MCP server (draft MCP server-card extension). List each card in /.well-known/ai-catalog.json, or serve it at <server URL>/server-card. /.well-known/mcp/server-card.json is still read for a site with one server, but the extension does not recommend it. Include name, description, and version, and put the server's exact address in remotes[].url (serverUrl is also read) so agents match each card to the right server before connecting. Follow the extension schema for full credit: $schema set to https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json, a reverse-DNS name such as com.example/mcp, and no tools[] (agents always trust the live tools/list). Keep the description to 100 characters or fewer, as the schema requires. A card without that $schema is still read, and then an optional tools[] list completes it.
 - `a2ui-support` - Support Agent-to-UI rendering via MCP Apps (ui:// resources), OpenAI Apps SDK, or generative UI patterns that let agents render interactive UIs in conversation.
 - `mcp-apps-checkout-view` - Give your checkout or cart tool an MCP Apps view (`_meta.ui.resourceUri` pointing at a `ui://` resource) that shows the order and, when the host advertises `openLinks`, hands the person off to your payment page with `app.openLink({ url })` (the `ui/open-link` request). A view can also finish the order by calling your checkout tool.
@@ -286,7 +286,7 @@ When the target is reached, pin it in CI so it never regresses:
 
 ```yaml
 - name: Agent-readiness gate
-  run: npx ax@0.12 audit https://<your-site> --min-score 70
+  run: npx ax@0.15 audit https://<your-site> --min-score 70
 ```
 
 Exit codes: 0 pass, 1 below threshold, 2 usage error, 3 API error. The
