@@ -54,6 +54,8 @@ A series study created with `"carry": { "from": "series", "maxAgeDays": 7 }` tak
 (same task, setup, agent, variant and repeat, a run that succeeded within `maxAgeDays`) from the series' newest
 completed study instead of running them again. Each carried run says so.
 
+- A study in no series can carry from its design's rehearsals instead: `"carry": { "from": "rehearsals" }`
+  ([check-and-rehearse.md](check-and-rehearse.md), "Reusing a rehearsal's runs in the study").
 - `ora study carry-plan <id>` says, before launch, how many jobs would be carried, from which study, and why each
   other one runs. It writes nothing.
 - `ora study set-carry <id> --carry null` turns carrying off before launch; `ora study ci run --no-carry` does the same
