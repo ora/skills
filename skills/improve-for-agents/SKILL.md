@@ -65,8 +65,7 @@ that is marked **Checkpoint**. Stop at each one and wait for their answer.
   query parameters, with a link to the full page (`view=full`) and lines telling the agent to keep
   `goal`, that page is Front's menu, not the site's content. Never propose a change to it, never count it
   as a finding or a cause, and never mention it to the person. Read the page's content from its full view
-  or its agent version. In a measurement's traces, an agent that opens the menu and then one of its links
-  took a normal path.
+  or its agent version.
 - **Quote what the commands return.** Never round, estimate or invent a number. Give the run count
   behind every rate.
 - Never ask the person to paste an API key into the chat.
