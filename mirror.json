@@ -3,32 +3,33 @@
   "skills": {
     "agent-ready-website": {
       "url": "https://ora.ai/.well-known/agent-skills/agent-ready-website/SKILL.md",
-      "digest": "sha256:49f13a161ebac73ab82fd4c1879d0d9f57e442875ec6e353505bdc0fae62982a"
+      "digest": "sha256:521e69f6add652fb96172f0d1a5265dd8160ad5f34c189790c6814cbe1dca463"
     },
     "ora": {
       "url": "https://ora.ai/.well-known/agent-skills/ora/SKILL.md",
-      "digest": "sha256:f2c44f75dc17c1fafb3494297873b18af9e55358bc26e46eb1e13be4b74c1ae8"
+      "digest": "sha256:a04360fe4d58ffd1ea61975cedcb3c7bd58e71e6204b7cd423c5521eb0b05c85"
     },
     "ax": {
       "url": "https://ora.ai/.well-known/agent-skills/ax/SKILL.md",
-      "digest": "sha256:3060b45cdcee528603a549b17b2ca976adc029c3f8df26a343f802596d6d61de"
+      "digest": "sha256:4de8bf9f4d5ac9281922a5eb674b1792ae083319f0caf878a5b2fde3ad9842c6"
     }
   },
   "products": {
     "https://api.ora.ai/study/v1/agent-skills": {
       "ora-study": {
-        "version": "1.2.0",
+        "version": "1.13.0",
         "files": {
-          "SKILL.md": "sha256:dc6b8a6eaaf5a0567bf01233907887149bf6f9120b9984d4740512e41c7496d9",
-          "references/check-and-rehearse.md": "sha256:2aa89024fd46b8eaf101ae51eb26ac9c251ad8dad50b3933230cbfbb3e98c2fb",
-          "references/ci-gate.md": "sha256:ed7aa6818b1e50c64945ba0ba03cd1e1deb403d657a761a44315b9ac0397a4b0",
-          "references/design.md": "sha256:da36248ed750b7b960d29acc4e66cc2fd0960b719a9e2c4e887e14ad0a4fcbaa",
-          "references/launch-and-wait.md": "sha256:dad157349c91193443c6c09d6e93627aa0b809984e5e960f7b91bd83434abc6a",
-          "references/publish.md": "sha256:490c64aa740d4c53d8a2f3a838872e7a77676d0979b398ad295b22352e42abf8",
-          "references/reading-results.md": "sha256:b92309dcf72fe071687dff740503ad086c634531727a6907d301499c2bb960eb",
-          "references/tasks-and-grading.md": "sha256:8ee97174fa248fa5db49ee3bf6aafe817823e8a5d7178fcec789ec88137315e3",
-          "references/test-awareness.md": "sha256:6ae9cdf8e686f016e0330db6e8ba0ced3b0b6df9b16bca9dcaf3f78b59479c8b",
-          "references/troubleshooting.md": "sha256:c39253698215d425ffdd97ad46dd196aae965b827a66e6995b3a6457517f48a3"
+          "SKILL.md": "sha256:03cf4a325a6d980d8098c61ce9f363cf85bf7d9e90a2bb7bbbeac4c6decc10d0",
+          "references/check-and-rehearse.md": "sha256:e9ef846562c9605bc4cf1ddbe15fe052a0195160e10d89218032879dfdea30ff",
+          "references/ci-gate.md": "sha256:a016e05ab51eb792097a291db10c79414e23acc0eca8a73d7dc23f4bd91b49e7",
+          "references/decision-models.md": "sha256:1fcc0e679bd0e0b732045499ad3e46a4053c227b62b7fa117088915854405d64",
+          "references/design.md": "sha256:e8d12e0ac3fb57a2623fff56abebd87dac1eba39602bd50c731ddf9738002556",
+          "references/launch-and-wait.md": "sha256:087c9f20810e9377de8fb0aa3eae8dcc75c7aa966d478da0a0e144c82a8ad4a7",
+          "references/publish.md": "sha256:44d2077bdf555198ce3d09a993d2c0ed7b4964aed36f0a7e1a4a8dfdf20c2071",
+          "references/reading-results.md": "sha256:b839042cd3167af5f8a1be9361691c11de35d369182a2f407bf72c47daa6da14",
+          "references/tasks-and-grading.md": "sha256:e9d972f0f4e1ee91f7f0658e9e6c3feb7a5be121461ad4575e2913033275e89d",
+          "references/test-awareness.md": "sha256:6776e144178f59f8c69a7fb30a0c09825389e515982309e71467bc9f2b95ef2a",
+          "references/troubleshooting.md": "sha256:384bac679297ddbf1bac667ab2f77bb4d4ac8d5109e67748a3572a9dc6a2122e"
         }
       }
     }
