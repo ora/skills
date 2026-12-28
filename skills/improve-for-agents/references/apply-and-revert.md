@@ -64,8 +64,8 @@ The first is the page's `.md` address. The second asks the page's own URL for Ma
 while negotiation is on. For the home page, try `/index.md`, or use the second form.
 
 If you find a mistake in what you published, however small (a stray blank line), don't fix it on your
-own. Tell the person what is wrong, show the exact fix, and publish it only on their yes. The yes to the
-card covered one publish, not a second.
+own. Tell the person what is wrong and show the exact fix. The person's yes to a card allows one publish.
+Publishing again, even to fix a mistake, needs a new yes.
 
 If either still shows the old text after the wait, say so. Don't publish again: read
 `ora front serving get <site>` and tell the person what it says.
