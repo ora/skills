@@ -39,6 +39,9 @@ For each fact that is `missing`, `partial` or `contradicted` in more than one ru
    agent looked for there (`input.prompt`), what came back (`output`), and whether the fetch failed.
 4. Read what agents get there: `ora front pages get <site> <pageId>`, `agentVersion.content`.
 
+With repeats, look at who failed as well as how often: an agent that fails in every repeat has a steady
+problem, and one that fails in only some of them varies from run to run. Say which it is.
+
 Then the cause is one of:
 
 | What you see | Cause |
@@ -56,7 +59,8 @@ Then the cause is one of:
 ## Check the claim before it goes in
 
 A sentence about why agents fail needs the runs that show it. Count them: how many runs, agents and
-pages. When the evidence is thin (one agent, two runs, one page), narrow the sentence to what was seen,
+pages. Repeats of a prompt by one agent are still one agent: "3 runs, all by Claude Haiku", never "3
+agents". When the evidence is thin (one agent, two runs, one page), narrow the sentence to what was seen,
 or leave it out. Mark your own conclusions as yours ("we think", "likely"), and the judge's as the
 judge's.
 
@@ -75,6 +79,12 @@ Show the person 3 to 5 findings, for their information, before any proposal. Eac
 
 Findings name problems. No fixes, advice or "should" in them: the cards come next. Save them as
 `findings-<n>.md`.
+
+Under the findings, tell the person they can see what an agent read in any run. When they ask, open the
+run's trajectory (the saved file in `runs/`, or `ora studio runs trajectory <runId> --json`) and show each
+page the agent opened with what its fetch returned (`output`), verbatim. Some agents record the page's
+text, some only a summary of it, and some nothing: say which. Never show what Front serves today as what
+the agent read.
 
 ### Observations from reading the site
 
@@ -123,8 +133,8 @@ Then each id the edits changed, with what it was before and what it is after:
 | P7-g1 data region (gap) -> P7-f4 (fact) | C3 | made up in 2 of 3, said not published in 1 | covered in 3 of 3 |
 | P4-f1 Growth price | C5 | $49 in 2 of 3 | $49 in 2 of 3 |
 
-Then one row per unchanged fact a card targeted, and every fact that moved by more than two answers
-either way:
+Then one row per unchanged fact a card targeted, and every fact that moved by more than noise
+(below) either way:
 
 | Fact | Edit | Before | After | |
 |---|---|---|---|---|
@@ -134,11 +144,12 @@ either way:
 Under the tables:
 
 - for each edit in `edits.json`: did the fact its card targeted move, with one answer quoted that
-  changed (match the runs by prompt and agent)
+  changed (match the runs by prompt and agent; with repeats, compare how many of that agent's runs
+  covered it, not one run with one run)
 - what started failing, and on which page
 - what is within noise (below)
 
-Before you credit an edit, check that nothing else changed: the agents and the prompts (frozen), the
+Before you credit an edit, check that nothing else changed: the agents, the prompts and the repeats (frozen), the
 ground truth (only the ids in `changed` differ between its versions), how many days passed since the
 baseline, the runs that never reached the site, the judges' agreement, and the live page
 (`generatedContent` against `.before.md`). Say so when something did.
@@ -151,9 +162,10 @@ Save the same tables, notes and journey ids as `compare-<n>.md`.
 
 ## Noise
 
-A measurement is one run per prompt per agent, and agents answer differently from run to run. A
-fact that moves by one or two answers is within noise: say so plainly, and don't call it a gain or a
-loss. When the person needs more confidence, offer one more measurement, read together with the last
+Agents answer differently from run to run, so a small move is noise. A fact's move is within noise when
+it is one or two answers, or up to a quarter of that fact's answers when that is more: up to 2 of 9, up
+to 3 of 12, up to 5 of 20. Say so plainly, and don't call it a gain or a loss. With repeats, also say
+whether the move shows in more than one agent. When the person needs more confidence, offer one more measurement, read together with the last
 one, and say what it costs. Never start it without a yes.
 
 ## Look for gaps again

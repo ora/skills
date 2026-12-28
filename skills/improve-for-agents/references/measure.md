@@ -12,10 +12,11 @@
 
 ## What one measurement is
 
-One journey per prompt, each with every agent of the loop. A journey sends one prompt to each agent,
-and each agent's answer is one run. So a measurement is prompts x agents runs: 3 prompts and 3 agents
-is 9 runs. Every measurement of the loop sends the same prompts, word for word, to the same agents
-(`intents.json`, frozen in step 2). Otherwise the before and after measure different things.
+One journey per prompt and repeat, each with every agent of the loop. A journey sends one prompt to
+each agent once, and each agent's answer is one run. So a measurement is prompts x agents x repeats
+runs: 3 prompts, 3 agents and 1 repeat is 9 runs, and 3 repeats is 27. Every measurement of the loop
+sends the same prompts, word for word, to the same agents, the same number of times (`intents.json`,
+frozen in step 2). Otherwise the before and after measure different things.
 
 This skill doesn't create intents in Ora Studio and never calls `ora intents` or `ora goals`. The
 prompts, the ground truth and the results all live in `improve-for-agents/<host>/`, and judges you start
@@ -38,7 +39,9 @@ label the answers (`judge.md`).
 
 ## Launching the journeys
 
-For each prompt, write its body and launch it:
+For each prompt, write its body and launch it, once per repeat. A journey has no repeat setting: launch
+the same body again, as a new journey. Launch every prompt for repeat 1, then every prompt for repeat
+2, and so on: if the launches stop halfway, the repeats before that are complete.
 
 ```json
 {
@@ -55,9 +58,10 @@ ora journeys create --file journey-P1.json --json
 ```
 
 It answers `journeyId` and one `runIds[]` entry per agent, in the order of `agents`. Save each one in
-`results-<n>/journeys.json` with its prompt id at once: the run ids are the only way back to the
-answers. Launch every prompt before you wait. A 402 means the runs would exceed the plan's quota:
-nothing started.
+`results-<n>/journeys.json` with its prompt id and repeat number at once: the run ids are the only way back to the
+answers. Launch every journey before you wait. A 402 means that journey's runs would exceed the plan's
+quota: it didn't start, but the ones launched before it did. Stop launching and tell the person which
+repeats are complete. A measurement with fewer repeats than the other side is not like for like.
 
 `agents` are harness and model pairs from `ora agents` with `available: true`. Keep the same list, in
 the same order, for every measurement of the loop.
@@ -76,7 +80,7 @@ somewhere, not whether the answer holds the facts, so it is never a label.
 steps. For each run id:
 
 ```bash
-ora studio runs trajectory <runId> --json > results-<n>/runs/<promptId>-<agent>.json
+ora studio runs trajectory <runId> --json > results-<n>/runs/<promptId>-<agent>-r<repeat>.json
 ```
 
 A 403 with `INSUFFICIENT_SCOPE` and `runs:read` means the sign-in can't read runs: stop and go back to
@@ -89,7 +93,7 @@ What the trajectory holds:
   the agent thinking aloud, not its answer.
 - The **pages it read**: steps with `"type": "tool_call"` and `"action": "fetch"`. Each has the `url`
   and `url_path`, `input.prompt` (what the agent looked for there) and `output` (what its fetch tool
-  returned to it, usually the agent's own reading of the page, not the page itself).
+  returned to it: the page's text, a summary of it, or nothing recorded, depending on the agent).
 - `status_profile` (`count_4xx`, `count_5xx`) and `friction_proxies.error_responses`: fetches that
   failed.
 - `finalized`: `false` means the trajectory is not complete yet. Fetch it again later.
@@ -111,8 +115,9 @@ reached. These runs measure an outage, not the Markdown.
 
 Everything for measurement `<n>` (1 for the baseline) goes in `improve-for-agents/<host>/results-<n>/`:
 
-- `journeys.json`: each prompt id with its `journeyId`, its run ids by agent, and when it was launched
-- `runs/`: each run's trajectory
+- `journeys.json`: each prompt id and repeat with its `journeyId`, its run ids by agent, and when it was
+  launched
+- `runs/`: each run's trajectory, one file per prompt, agent and repeat
 - `judging/`, `verdicts.json` and `summary.json`: the judging (`judge.md`)
 
 A later measurement reads them there for the comparison, and a later visit for the next loop.

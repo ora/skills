@@ -19,14 +19,15 @@ to see whether they helped.
   I check it with `ora whoami`. If a scope is missing, you sign in again yourself, in your own terminal
   outside this chat (`ora login`). Never paste a key into the chat.
 - Your site connected to Ora Front. Edits reach agents only when Front's serving mode is `autopilot`.
-- Runs left in your Ora plan. Each measurement is one run per prompt per agent.
+- Runs left in your Ora plan. Each measurement is one run per prompt per agent, times
+  the repeats you choose (1 unless you ask for more).
 
 **The steps, and where you decide.**
 
 | Step | What I do | What you do |
 |---|---|---|
 | 1. Read the site | Read every page as agents get it, and the questions agents asked. Note what to check, and show no conclusion until runs test it | Nothing |
-| 2. Intents | Suggest the jobs agents bring to your site from their questions, draft prompts and what a right answer must say | Pick what matters, approve the prompts and the facts a right answer holds, choose agents and runs |
+| 2. Intents | Suggest the jobs agents bring to your site from their questions, draft prompts and what a right answer must say | Pick what matters, approve the prompts and the facts a right answer holds, choose agents and repeats |
 | 3. Baseline | Send each prompt to real agents as journeys before anything changes, and have two blind judges check every answer against your site's facts | Approve the runs it spends |
 | 4. Findings | Show 3 to 5 problems the runs prove, each with its page and an agent quote | Read them. No fixes yet |
 | 5. Proposals | Ask for any missing facts in one message, then show one card per change, and recommendations for the fixes only your team can make on the site | Answer, then approve, change or reject each card |
@@ -40,7 +41,9 @@ to see whether they helped.
   to check, not a finding, and I suggest no fix until runs show it.
 - A measurement uses real agents, takes minutes, and spends runs. Once you approve the prompts and
   agents, I tell you the exact count and ask before each one.
-- Agents vary from run to run, so a move of one or two runs is noise, not a result.
+- Agents vary from run to run, so a small move, such as one or two runs, is noise, not a result. You can
+  have each prompt sent to each agent more than once: it costs more runs and makes a real change easier
+  to see.
 - A published edit is live at once: every agent that asks for that page's Markdown gets the new text.
   The HTML page doesn't change: people in a browser, and agents that read the HTML, still get the old text. One command undoes it.
 - An edit doesn't follow the live page. If you change the page later, agents keep the edit until it is

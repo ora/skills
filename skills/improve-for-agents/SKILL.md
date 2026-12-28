@@ -32,7 +32,8 @@ that is marked **Checkpoint**. Stop at each one and wait for their answer.
 ## Rules
 
 - **Never publish without the person's explicit yes to that exact change,** one change at a time. This
-  covers a page's agent version (its `.md`), the agent files (`llms` and `agents_md`) and every revert. "Looks good
+  covers a page's agent version (its `.md`), the agent files (`llms` and `agents_md`), every revert, and every
+  republish, even to fix your own mistake: always ask first. "Looks good
   overall", silence, or a yes to another card is not approval. A publish changes the Markdown Ora Front
   returns to agents from their live website at once, with no deploy and no preview.
 - **Say what a change does, before they approve it and once it is live:** it is a real change on their
@@ -166,17 +167,18 @@ every fact against the live pages before you show it (`references/intents.md`, "
 truth"), and fix or drop each one that fails.
 
 **Checkpoint.** Show the intents, the prompts, each prompt's checked facts with their source quotes,
-what the site does not publish, the facts you dropped and why, and the runs one measurement takes (prompts x agents, from `ora agents`) against `ora usage`. Then ask
-whether they want more agents or more runs, with what each adds and costs:
+what the site does not publish, the facts you dropped and why, and the runs one measurement takes, as a sum they can change ("4 prompts x 3 agents x 1 repeat = 12 runs"), against `ora usage`.
+Then ask whether they want more agents or more repeats, with what each adds and costs:
 
-- **More agents** (`ora agents` lists them): each adds one run per prompt to every measurement.
+- **More agents** (`ora agents` lists them): each adds prompts x repeats runs to every measurement.
   Choose them now: changing the agents after the baseline breaks the comparison.
-- **More runs:** a measurement is one run per prompt per agent. More means measuring twice before and
-  twice after and reading them together, or more prompts. More runs narrow what counts as noise.
+- **More repeats:** how many times each agent gets each prompt: 1, or any number they choose. Each adds
+  prompts x agents runs to every measurement, and makes a real move easier to tell from noise. Choose
+  now too: before and after need the same number.
 
 End the checkpoint with one question that names the spend: "Do you approve these prompts and facts, and
 the baseline's N runs?" Wait for a yes. A yes to that question approves the baseline too: start it
-without asking again, and don't promise a second ask. When the answer changes the agents or the runs,
+without asking again, and don't promise a second ask. When the answer changes the agents or the repeats,
 or doesn't clearly approve the runs, show the new count and ask once more. Every later measurement gets
 its own ask. After it, write `intents.json` and `ground-truth.json` and freeze them, with their
 hashes and the judges' exact model ids and effort in the plan file (`references/intents.md`, "Freezing"): a changed prompt
@@ -185,7 +187,7 @@ or fact breaks the comparison. Check the facts again if a day or more passed sin
 ## 3. Baseline
 
 Measure before any edit (Rules), following `references/measure.md`: check that the site answers (the step 2
-yes approved the runs), then launch one journey per prompt with every agent (`ora journeys create`), wait until
+yes approved the runs), then launch one journey per prompt and repeat with every agent (`ora journeys create`), wait until
 every run has finished (`ora journeys get`), and save each run's trajectory (`ora studio runs
 trajectory`). Set apart the runs that never reached the site. Then judge every answer against the
 ground truth with two blind judges (`references/judge.md`), and save `verdicts.json` and
@@ -241,7 +243,7 @@ those facts update with the rest.
 ## 7. Measure again and compare
 
 **Checkpoint.** Say what changed and what the next measurement costs. Measure only on a yes, the same
-way as step 3: the same prompts, the same agents, judged by the same rules against the updated ground
+way as step 3: the same prompts, agents and repeats, judged by the same rules against the updated ground
 truth, saved in `results-<n>/`.
 Recommend measuring the same day as the baseline: agents, models and the site change over days. When
 days have passed, say so beside the comparison.
@@ -278,7 +280,7 @@ Tell the person, in the chat:
   until it is updated or removed. A later visit runs the drift check in `references/apply-and-revert.md`.
 - that a later visit can measure again with the same `intents.json` and the latest ground truth
   (`ground-truth-<n>.json`, or `ground-truth.json` if nothing was published), to see
-  whether the results hold as agents and the site change. Each measurement spends prompts x agents runs
+  whether the results hold as agents and the site change. Each measurement spends prompts x agents x repeats runs
 
 ## References
 
