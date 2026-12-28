@@ -32,7 +32,8 @@ that is marked **Checkpoint**. Stop at each one and wait for their answer.
 ## Rules
 
 - **Never publish without the person's explicit yes to that exact change,** one change at a time. This
-  covers a page's agent version (its `.md`), the agent files (`llms` and `agents_md`) and every revert. "Looks good
+  covers a page's agent version (its `.md`), the agent files (`llms` and `agents_md`), every revert, and every
+  republish, even to fix your own mistake: always ask first. "Looks good
   overall", silence, or a yes to another card is not approval. A publish changes the Markdown Ora Front
   returns to agents from their live website at once, with no deploy and no preview.
 - **Say what a change does, before they approve it and once it is live:** it is a real change on their

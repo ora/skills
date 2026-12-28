@@ -28,7 +28,9 @@ command below that takes `<pageId>` takes this value.
 3. Save `content` as `improve-for-agents/<host>/edits/<path-slug>.before.md`. This is the backup.
 4. Write the new Markdown as `improve-for-agents/<host>/edits/<path-slug>.after.md`, starting from `content`
    and changing only what the approved cards say.
-5. Show the person the diff between the two files if the cards did not already show it word for word.
+5. Diff the two files. Every changed line, blank lines included, must come from an approved card. Fix
+   anything else in the file now, before you publish. Show the person the diff if the cards did not
+   already show it word for word.
 
 ## Publish a page edit
 
@@ -60,6 +62,10 @@ curl -s -A 'Claude-User/1.0' -H 'Accept: text/markdown' https://example.com/docs
 
 The first is the page's `.md` address. The second asks the page's own URL for Markdown, which works
 while negotiation is on. For the home page, try `/index.md`, or use the second form.
+
+If you find a mistake in what you published, however small (a stray blank line), don't fix it on your
+own. Tell the person what is wrong, show the exact fix, and publish it only on their yes. The yes to the
+card covered one publish, not a second.
 
 If either still shows the old text after the wait, say so. Don't publish again: read
 `ora front serving get <site>` and tell the person what it says.
