@@ -80,6 +80,12 @@ Show the person 3 to 5 findings, for their information, before any proposal. Eac
 Findings name problems. No fixes, advice or "should" in them: the cards come next. Save them as
 `findings-<n>.md`.
 
+Under the findings, tell the person they can see what an agent read in any run. When they ask, open the
+run's trajectory (the saved file in `runs/`, or `ora studio runs trajectory <runId> --json`) and show each
+page the agent opened with what its fetch returned (`output`), verbatim. Some agents record the page's
+text, some only a summary of it, and some nothing: say which. Never show what Front serves today as what
+the agent read.
+
 ### Observations from reading the site
 
 What step 1 noted while reading the site, and no run has tested yet, is shown after the findings, under

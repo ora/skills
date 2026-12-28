@@ -93,7 +93,7 @@ What the trajectory holds:
   the agent thinking aloud, not its answer.
 - The **pages it read**: steps with `"type": "tool_call"` and `"action": "fetch"`. Each has the `url`
   and `url_path`, `input.prompt` (what the agent looked for there) and `output` (what its fetch tool
-  returned to it, usually the agent's own reading of the page, not the page itself).
+  returned to it: the page's text, a summary of it, or nothing recorded, depending on the agent).
 - `status_profile` (`count_4xx`, `count_5xx`) and `friction_proxies.error_responses`: fetches that
   failed.
 - `finalized`: `false` means the trajectory is not complete yet. Fetch it again later.
