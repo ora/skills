@@ -171,7 +171,7 @@ and search it, decoding text it holds encoded. An empty element whose id or clas
 
 `ora agents` lists the agents the organization can run (harness and model, with `available`). Pick
 them with the person in step 2 and keep the same set for the whole loop. Then write
-`improve-for-agents/<host>/intents.json`:
+`improve-for-agents/<host>/intents.json`, with the repeats the person chose:
 
 ```json
 {
@@ -179,6 +179,7 @@ them with the person in step 2 and keep the same set for the whole loop. Then wr
   "agents": [
     { "harness": "claude-agent-sdk", "model": "claude-sonnet-5" }
   ],
+  "repeats": 1,
   "intents": [
     {
       "id": "I1",
@@ -193,7 +194,8 @@ them with the person in step 2 and keep the same set for the whole loop. Then wr
 ```
 
 Prompt ids are unique across intents, and match the keys of `ground-truth.json`. A measurement sends
-every prompt in the file to every agent (`measure.md`).
+every prompt in the file to every agent, `repeats` times (`measure.md`). A file from an earlier loop
+without `repeats` means 1.
 
 ## Freezing
 
@@ -206,7 +208,7 @@ Once the person approves:
    plan file. When one differs, stop and tell the person what changed: a changed prompt or fact means
    a new intent and a new baseline, never an edit in the middle of a loop.
 
-From then on a changed prompt is a new intent, and the agents and the ground truth stay as they
+From then on a changed prompt is a new intent, and the agents, the repeats and the ground truth stay as they
 are until the loop ends, even when the site changes: note the change in the plan file instead, and read
 the judges' quotes before you quote a drop. The one exception is "Updating facts after a publish".
 Otherwise the before and after numbers measure different things.

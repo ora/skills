@@ -168,6 +168,7 @@ the fact's page today (`intents.md`, "Ground truth") before you quote a drop.
       "run_id": "029e117b-68c3-4697-a8d9-c996d2b02f81",
       "prompt": "P1",
       "agent": "claude-agent-sdk/claude-sonnet-5",
+      "repeat": 1,
       "answer": "On the Growth plan, raw events are kept for 25 months.",
       "pages": ["/", "/docs/retention"],
       "facts": [
@@ -192,6 +193,9 @@ Count from `verdicts.json` with a short script, never by hand, and save `results
 - **recommendation**: for prompts with `recommendation: true`, how many answers `recommend`, are
   `conditional`, `steer_away` or give `no_verdict`, and how many were `split`
 - the same per prompt and per agent
+- with more than one repeat, per fact and agent, how many of its repeats covered it ("Claude Sonnet: 2 of
+  3"). Every repeat is its own answer with its own labels: count them all, and never merge an agent's
+  repeats into one label or keep only the best
 - the runs that never reached the site, per agent
 
 Always give the denominator and the run count with a rate.
