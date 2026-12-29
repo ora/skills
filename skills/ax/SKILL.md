@@ -1,61 +1,58 @@
 ---
 name: ax
-description: Drive ax, ora's command line client (npm package ax), to score a site's agent readiness, send real AI agents through a site, and run a set of journeys that shows where agents get lost. Use when asked to audit a site or localhost from a terminal or CI, fail a build below a score, run an agent journey, compare agents or levels of help on a site's goals, or read ax output such as Next lines, --json and exit codes.
+description: Use ora's ax CLI to test a goal in a workspace, compare goals, agents or setups in an evaluation set, or try a preset public journey. Also use it to audit a site or localhost, gate a build on an agent-readiness score, or interpret CLI output.
 ---
 
 # ax, ora's CLI
 
-ax is the open source command line client for ora (https://ora.ai). It scores a site's agent readiness, sends real AI agents through a site, and runs sets of journeys. ora does the work: it scans the site, runs the agents, grades every run and counts the grades. ax asks, waits and prints what ora sent. Quote its numbers as they are; never recompute a score, a verdict or a rate from its output.
+ax is the open source command line client for ora (https://ora.ai). When the user brings a goal of their own, start with `ax run`. Use `ax run set create` to compare goals, agents or setups. Use `ax journey` when they want to try a preset public task. ora does the work of scanning sites, running agents and grading results. Report the scores, verdicts and rates as ora returns them.
 
 ## Run it
 
 Every command below pins the release line it was written for:
 
 ```bash
-npx ax@0.12 <command>
+npx ax@0.20 <command>
 ```
 
-Signing in and sets of journeys arrived in ax 0.12, so those commands pin `npx ax@0.12`. An older ax has neither, so never drop or lower a pin. Where npx cannot run at all, use ora's MCP server (`https://ora.ai/api/mcp`) or its REST API (listed at `https://ora.ai/llms.txt`) instead.
+Workspace runs and sets use monthly Playground simulations. Ask the user to sign in with `npx ax@0.20 login` or use `ORA_API_KEY` in CI. The [CLI sign-in walkthrough](https://ora.ai/docs/cli#cli-login) covers SSH, account lookup and signing out.
 
 ## Pick the command
 
 | The task | Command | Needs |
 |---|---|---|
-| Score a site and list what to fix | `npx ax@0.12 audit <url>` | nothing |
-| Fail a CI step below a score | `npx ax@0.12 audit <url> --min-score 70` | nothing |
-| Audit a local dev server | `npx ax@0.12 audit localhost:3000 --tunnel-cmd '<command that prints a public https URL>'` | a tunnel tool |
-| Send a real agent at a site on one of ora's curated tasks | `npx ax@0.12 journey --domain <site> [--intent <id>]` | nothing |
-| The same on a goal of your own, on ora's platform | `npx ax@0.12 journey "<goal>" --domain <site>` | a sign-in (`npx ax@0.12 login`), or `ORA_API_KEY` with `runs:read` and `runs:write` |
-| The same on a goal of your own, on ora's public journeys | `npx ax@0.12 journey "<goal>" --domain <site> --api-key <partner key>` | an ora partner key |
-| Find where a site loses agents: several goals, agents, levels of help or repeats | `npx ax@0.12 journey "<goal>" --domain <site> --agents claude-code,codex --levels --watch` | a sign-in, on ora Study |
-| Draft the files agents look for (llms.txt, ard.json, poppy.json, ...) | `npx ax@0.12 generate-files <domain> --out public` | nothing |
-| Install one of ora's skills | `npx ax@0.12 skill <name> --install` | nothing |
-| Audit a page's WebMCP tools in a real browser | `npx ax@0.12 webmcp-audit <url>` | Chrome installed |
-| Print the audit and journey workflow from ora's own skill | `npx ax@0.12 learn` | nothing |
+| Test one goal the user wrote | `npx ax@0.20 run "<goal>" --domain <site>` | a workspace sign-in or `ORA_API_KEY` with `runs:read` and `runs:write` |
+| Compare two goals on the same site | `npx ax@0.20 run set create "<first goal>" "<second goal>" --domain <site>` | a workspace sign-in or `ORA_API_KEY` with the same scopes |
+| Try a preset public task | `npx ax@0.20 journey --domain <site> --intent pricing` | nothing |
+| Score a site and list what to fix | `npx ax@0.20 audit <url>` | nothing |
+| Fail a CI step below a score | `npx ax@0.20 audit <url> --min-score 70` | nothing |
+| Audit a local dev server | `npx ax@0.20 audit localhost:3000 --tunnel-cmd '<command that prints a public https URL>'` | a tunnel tool |
+| Draft the files agents look for (llms.txt, ard.json, poppy.json, ...) | `npx ax@0.20 generate-files <domain> --out public` | nothing |
+| Install one of ora's skills | `npx ax@0.20 skill <name> --install` | nothing |
+| Audit a page's WebMCP tools in a real browser | `npx ax@0.20 webmcp-audit <url>` | Chrome installed |
+| Print the audit and journey workflow from ora's own skill | `npx ax@0.20 learn` | nothing |
 
 Every result and every error ends with a `Next:` line: the one call to make next. Follow it rather than guessing.
 
 ## Score a site
 
-`npx ax@0.12 audit <url>` runs ora's audit and prints the score out of 100, the grade, each layer, and the Top fixes, ranked by ora. Present the Top fixes in ora's order; every `≈ +N pts` is an estimate. `--json` prints ora's audit payload as it was served. Results come from a freshness cache: `--force` rescans and spends a stricter budget (6 forced scans a day per IP, beside the 30 ordinary ones), so keep it for checking a fix you just deployed. To fix what fails, follow the `agent-ready-website` skill (`npx ax@0.12 skill agent-ready-website`).
+`npx ax@0.20 audit <url>` runs ora's audit and prints the score out of 100, the grade, each layer, and the Top fixes, ranked by ora. Present the Top fixes in ora's order; every `≈ +N pts` is an estimate. `--json` prints ora's audit payload as it was served. Results come from a freshness cache: `--force` rescans and spends a stricter budget (6 forced scans a day per IP, beside the 30 ordinary ones), so keep it for checking a fix you just deployed. To fix what fails, follow the `agent-ready-website` skill (`npx ax@0.20 skill agent-ready-website`).
 
 Exit codes: `0` done (and at or above `--min-score` when given) · `1` below `--min-score` · `2` usage, such as a local target without a tunnel · `3` ora unreachable or rate limited. An MCP server that needs auth answers `MCP_AUTH_REQUIRED` with no score; ax prints that, skips `--min-score` and exits `0`.
 
-## Send a real agent through a site
+## Run one workspace evaluation
 
-`npx ax@0.12 journey --domain <site>` runs one of ora's curated tasks (`pricing`, `signup`, `api-docs`, ...; `--intent <id>` picks one, `GET https://ora.ai/api/journey/intents` lists them) with a real agent, streams its path, and prints ora's verdict, the step count and the insight. It needs no key: 20 runs a day per IP, and a target at its cap answers with its most recent run. A goal of your own on this path needs an ora partner key, passed with `--api-key`, which picks this path even when the user is signed in. `ax deep-journey <url>` is the older name and still works.
+`npx ax@0.20 run "<goal>" --domain <site>` starts immediately. Ask before spending a simulation. Omit agent selection to use the plan's default. Save the run ID. Use `npx ax@0.20 run view <run-id> --watch` to follow it again.
 
-Exit codes: `0` the run finished (any verdict) · `1` the run failed · `2` usage · `3` ora unreachable or rate limited.
+Exit `0` means the run reached the succeeded state. Use `--json` to read the journey graph and transcript, including the effective prompt, assistant messages and recorded tool calls with their arguments and results. Exit `1` means another terminal state, `2` means an error or the wait expired while the run was active, and `130` means interrupted.
 
-A goal of your own also runs on ora's platform, in the user's organization: `npx ax@0.12 journey "<goal>" --domain <site>`, signed in with `npx ax@0.12 login` or with `ORA_API_KEY` set to a platform key with `runs:read` and `runs:write`. It starts one run straight away, with no preview (`--harness` and `--model` pick the agent), and the live view shows its path. If ora refuses that run because the organization runs journeys only as sets (a new sign-up's organization is on ora Study), ax prints "Your organization runs journeys as sets on ora. Running this goal as a set of one." and runs the goal as a set of one, followed live; nothing is asked. Exit codes on ora's platform: `0` the run succeeded · `1` it finished without success · `2` error; a set of one exits as a set does (below).
+## Compare goals or agents in a set
 
-## A set of journeys (ax 0.12)
+`npx ax@0.20 run set create "<goal>" --domain <site>` previews a set in the same workspace. Supply each goal as a separate quoted argument. Use `--agents` with one agent or a comma-separated list. Each selected agent attempts every goal. Use `--levels` to compare hints and `--repeat` for repeated measurements.
 
-One journey is one agent, one goal, one run. A set runs your goals on one site with several agents, several times, at up to four levels of help, and shows the level at which agents start to succeed: that is where the site loses them. ax runs a set when it gets more than one goal or any of `--agents`, `--levels`, `--brand`, `--docs`, `--exact`, `--repeat`, `--yes`, `--wait`, `--watch`.
+To grade a specific requirement, pass `--check "1:rate-limit=Give the request limit and its time window"`. The first number selects the goal. List reusable workspace checks with `npx ax@0.20 run set checks`. The set report gives the judges' reason for each graded check.
 
-### Sign in first
-
-A set runs on ora's platform, in the user's organization, which needs ora Study. A person signs in once with `npx ax@0.12 login`: it prints a link and a code and waits while they approve in their browser. It asks for every scope ax uses on ora's platform, so the approval page lists six permissions: `ax.sets:read` and `ax.sets:write` for sets, `runs:read` and `runs:write` for a journey on a goal of your own, and `tunnels:write` and `tunnels:connect` for ora's own tunnel (`npx ax@0.12 audit localhost:3000 --tunnel ora`). A viewer, whose role cannot write, hands over only the two read scopes, so their sign-in can list and view sets but not start one. Ask the user to run it; never approve a sign-in you did not start. Signing up on the way creates the organization on ora Study's free plan, which runs every agent, gives a one-time allowance of 200 runs, and lets one set start at most 100 runs. For an organization that exists already, an owner or admin adds ora Study on the sign-in's approval page. Where no person is at the terminal (CI), set `ORA_API_KEY` to an ora platform key with the `ax.sets:write` and `ax.sets:read` scopes; `ax.sets:read` alone can list and view.
+For repeatable evaluations, start a YAML file with `npx ax@0.20 run init run.yaml` or `npx ax@0.20 run init set.yaml --set`. Include the goal or goals, agents and setup. Sets can compare two to four named setup variants. Inspect the resolved request with `--print-body`; `npx ax@0.20 run validate -f <file>` asks ora to preview it without starting a run. After approval, start a single run with `npx ax@0.20 run -f run.yaml` or preview and launch a set with `npx ax@0.20 run set create -f set.yaml`.
 
 ### Preview, then ask before launching
 
@@ -116,20 +113,28 @@ Next: ax audit linear.app
 The runs go on at ora whether or not ax is watching. A set is kept in the organization, found again by its id:
 
 ```bash
-npx ax@0.12 journey list                    # the organization's sets, newest first
-npx ax@0.12 journey view <id> --watch       # follow the set live over ora's stream
-npx ax@0.12 journey view <id> --wait 30     # the set as it stands; watch up to 30 more minutes
-npx ax@0.12 journey cancel <id>             # stop the runs still going; finished runs keep their results
+npx ax@0.20 run set list                    # the organization's sets, newest first
+npx ax@0.20 run set view <id> --watch       # follow the set live over ora's stream
+npx ax@0.20 run set view <id> --wait 30     # the set as it stands; watch up to 30 more minutes
+npx ax@0.20 run set cancel <id>             # stop the runs still going; finished runs keep their results
 ```
 
-`--watch`, on a set or on `journey view`, follows the set over ora's live stream and prints what moves as it moves: the state, then each level and agent as its runs are graded. Without it ax reads the set every few seconds; if the stream is not available, ax says so and reads instead. `--wait <minutes>` (default 60) bounds how long ax watches; when it runs out ax prints the set as it stands and exits `0`. `--json` puts the set on stdout exactly as ora served it, with the preview and progress on stderr. On a set with no run still going, `journey cancel` leaves it as it is, prints what ora says about it and exits `0`.
+`--watch`, on a set or on `run set view`, follows the set over ora's live stream and prints what moves as it moves: the state, then each level and agent as its runs are graded. Without it ax reads the set every few seconds; if the stream is not available, ax says so and reads instead. `--wait <minutes>` (default 60) bounds how long ax watches; when it runs out ax prints the set as it stands and exits `0`. `--json` puts the set on stdout exactly as ora served it, with the preview and progress on stderr. On a set with no run still going, `run set cancel` leaves it as it is, prints what ora says about it and exits `0`.
 
 Exit codes: `0` a report was printed, or the user answered no · `2` usage, or ora refused the set before launch (too few runs left, an agent the plan does not include, a missing scope, no terminal and no `--yes`) · `3` ora's platform failed · `130` Ctrl-C, which only stops watching.
+
+## Try a preset public task
+
+`npx ax@0.20 journey --domain <site> --intent pricing` asks an agent to find pricing, streams its path and prints ora's verdict. Omit `--intent` to let ora pick a task or read the list at `GET https://ora.ai/api/journey/intents`. Anonymous callers get 20 runs per IP per day. A target at its cap returns its most recent run. The older alias `ax deep-journey <url>` still works.
+
+Partners testing a custom task through the public API can use `npx ax@0.20 journey "<goal>" --domain <site> --api-key "$ORA_PARTNER_API_KEY"`. See the [partner guide](https://ora.ai/docs/partners#partner-journeys).
+
+Exit codes: `0` the run finished (any verdict) · `1` the run failed · `2` usage · `3` ora unreachable or rate limited.
 
 ## Rules
 
 - Never add `--yes` to a set before the user has seen the preview and agreed: it spends their organization's runs.
-- A goal of your own on ora's platform starts a run in the user's organization with no preview, even when ax runs it as a set of one: tell the user before you run it.
+- Get the user's approval before starting a standalone workspace run. It spends a simulation immediately.
 - Report ora's numbers as printed. Do not add cells together, average across goals or levels, or turn a count into a rate ax did not print.
 - A journey verdict says what one agent did once. Before telling the user a site fails agents, run a set with repeats.
 - Keep keys in environment variables or CI secrets, never in files you commit.

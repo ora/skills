@@ -76,4 +76,5 @@ once: one answers 409 `run_counting_conflict`; read the policy again and retry.
 | `run_counting_benchmark_at_create` | A policy in a benchmark study's create body: set it after create |
 | `run_counting_platform_discloses_test` | The benchmark itself tells the agent it is being evaluated, so a flagged run was told, not caught: every run counts |
 | `run_counting_pairs_unnamed` | An older study whose judged pairs do not record both of their runs |
+| `run_counting_rehearsal` | The study is a rehearsal: its counting policy stays the study's, so its runs can carry. Change the study's policy and rehearse again |
 | `run_counting_not_enabled`, `run_counting_screen_not_enabled` | The deployment does not offer it, or does not run that screen |

@@ -49,6 +49,13 @@ link. `study.links.manage` is the page the study is managed from.
   only those the agent changed are listed.
 - `ora study run-screens <id> <runId> --json`: the screens' verdicts on the run, with their quoted evidence.
 
+## Every run's evidence, a page at a time
+
+`ora study runs-evidence <id> --json` reads every run's screen and behavior verdicts with their evidence, the judges'
+verdicts with each judge's quoted citations, and the insight's summary and friction points, up to 50 runs a call
+(`--page-size`). Pass the answer's `pageToken` back (`--page-token`) until it has none. `--include rubric,insight`
+reads only those parts.
+
 ## Asking the runs a question
 
 `ora study query-vocabulary <id> --json` lists what the runs can be split by and measured on. Then
