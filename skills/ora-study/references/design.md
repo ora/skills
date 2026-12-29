@@ -21,7 +21,7 @@ A study is created with `"comparisonMode": "multi_arm"` (the default; send it an
 | `arms` | The groups, 1 to 6 (`--group`) |
 | `contrasts` | Which pairs are compared when there are 3 or more groups: `vs_reference` or `all_pairs` |
 | `matrix` | The agents every group runs (`--agent`), 1 to 48 |
-| `lenses` | How runs are graded: `judge`, `evals` |
+| `lenses` | How runs are graded: `judge` or `reviewer_panel` (one of them, see tasks-and-grading.md), and `evals` |
 | `tasks` | An authored corpus (`--task`), or `taskCount` for a generated one |
 | `variantsPerTask`, `repeats` | Paraphrases of each task, and identical re-runs of each condition |
 
@@ -62,6 +62,44 @@ lists the add-ons a harness can run and what each takes.
   `"mcp#docs": { "name": "docs", "transport": "http", "url": "https://docs.example.com/mcp" }`. `stdio` needs an
   exact-pinned `package`. Headers and environment values can be bound to the org's secrets (`envBindings`), never
   written into the body.
+- **An organization secret** (a key the agents use, an MCP server's header, a token for a private repository) is
+  stored once and named in the body by its id. With a CLI newer than 0.32.0: `ora study secrets list --json` lists
+  each secret's name and id (never a value: none can be read back), `ora study secrets create` stores one and answers
+  its id, and `ora study secrets delete <id>` removes one. Older CLIs: the person adds it in the Study app (Secrets).
+  A Viewer lists names only and can neither create nor delete. Never ask the person to paste a secret's value to you:
+  they create it themselves, or you create it from a file they keep (`.env`) without printing it, for example
+  `jq -n '{name: "MY_KEY", value: env.MY_KEY}' | ora study secrets create --file - --json`.
+- **A secret** a tool needs is bound by reference: an MCP server's `envBindings`, or the `secrets` add-on
+  (`"secrets": { "bindings": [{ "envName": "MY_API_KEY", "secretId": "<id>" }] }`). An agent can read any secret
+  bound to its run and may print it. `exposeToShell` (off by default) changes what the agent's shell sees on the
+  DeepSeek harness only; on every other harness the agent can read the value either way. Ora replaces a bound value
+  with a marker, `[secret-1 ••••]`, in everything it stores of the run (its steps, its spans, its answer, the text
+  files it delivered, its insight, everything its judges write), as itself and in the forms an agent prints it in
+  (base64, URL-encoded, JSON-escaped, hex). A marker never carries the binding's name or a character of the value:
+  the run's record names its binding, for your organization, with the last four (or first and last four) characters
+  when the secret's owner chose to show them. A delivered file is kept only when ora can read it whole: text (an SVG
+  too; a charset the server declares is used for a text type only, and only when the file reads as text in it), or a
+  zip, tar or gzip of text. A PDF, an archive holding anything else, or any other binary file is withheld, and judges
+  see it as a file they cannot open (its type, and its size rounded up to the KiB); a raster image is kept, marked as
+  not checked. Everything a judge writes about a run (each note, quote and search, a screen's votes) is masked with
+  the run's values, read from the vault when it is written, whatever the judge read: a judge can rebuild a value
+  from the parts a prompt gives. While the vault cannot be read the grade waits. Past the grading's retry window a run
+  graded on what it delivered (the default) is recorded as not graded, since its files cannot be checked; a screen
+  stores its verdict with the judges' words withheld, and says so. A secret changed (its value, or its name) or
+  deleted after the run was picked up withholds what ora reads of the run from then on, rather than mask it with a
+  value the run may not have held. A run still waiting in the study's queue fetches the value the secret holds when it
+  leaves, so rotating a key mid-study costs the runs already running, the delivered files of runs that finished but
+  are not graded yet, and, on a server that had not read the run's values before the change, the words of an insight
+  not written yet (its verdict is kept). The judges' words are kept, masked with what the vault holds then, when
+  everything they read was stored masked; they are withheld when the run delivered a raster image or an SVG (its
+  rendering is not checked) or ora's copy was taken before masking. It cannot catch a value the agent changed
+  (reversed, split, hashed) or text in a raster image; a value under 8 characters is not matched, and one that looks
+  like configuration (`production`) only as a whole word. The agent can still send the value anywhere it reaches, so
+  bind a key made for the study (scoped, revocable), read the run pages before publishing, and rotate one that
+  appeared. The same masking covers every judge on ora: an experiment's benchmark judges (its rubric panel, which
+  also keeps the scan for credential shapes) and the judges of a Studio journey's answer (its positioning, request,
+  answer basis, grounding and MCP-use judges; a journey binds a secret through an MCP server or an add-on). Where a
+  Studio judge's words are withheld, its verdict is kept.
 - **Tools** (`"tools": "default" | "none" | {"tools": [...]}`) apply to model-API agents only: a harness brings its own
   tools, so two groups that differ only in `tools` on a harness-only study are refused.
 - **Web tools off** is the `web-access` add-on: `"web-access": { "mode": "off" }` switches off the agent's own web
@@ -109,14 +147,16 @@ and nothing tells the agent the tool is there. Whether the agent finds and uses 
   `ora study addons list --harness <harness> --surface run` lists `packages` for those. Create refuses a group whose
   package needs a manager one of its agents is not proven for, naming the agent and the manager.
 - Public packages only. It runs no setup script and writes no config file. A credential the tool needs rides the
-  `secrets` add-on with `exposeToShell: true`, so the tool can read it.
+  `secrets` add-on with `exposeToShell: true`, so the tool can read it. The agent can read it too, and may print
+  it (see "A secret" under Setups).
 - The prompt is the same for every group, so do not use it to tell the agent about the tool.
 - Set `integrity` on a pip package only when it has no dependencies: once one package carries a hash, pip wants one
   for every dependency too.
 
-Rehearse the group before the study (see check-and-rehearse.md). To report how often the agent used the tool, add a
-check scoped to the group: `{ "kind": "command_ran", "label": "used cld", "pattern": "(^|[\\s;&|(])cld\\s", "arms": ["cli"] }`.
-The Study app's builder can fill this add-on in too.
+Rehearse the group before the study (see check-and-rehearse.md). Whether a group used its help is recorded for every
+run without a check: read it in the report's adoption strip and in each run's setup facts. Do not add a check for it.
+To learn how a run worked (did it open the docs, did it call a tool again), ask it as a behavior. A behavior
+describes a run and never changes a score. The Study app's builder can fill this add-on in too.
 
 ## Agents: one set for every group, or each group its own
 
@@ -129,6 +169,18 @@ prints:
   setup B", never the effect of one agent inside a set.
 
 As a flag, a group's own agent is `agent=<harness>/<model>` inside its `--group` value.
+
+## Give the study room to show a difference
+
+A task that every group passes cannot separate the groups. Before the study, run the group with no help on your
+candidate tasks, twice each. Drop the tasks every run passes and the tasks every run fails. Keep the ones an agent
+sometimes fails. A study whose tasks mostly sit at one end says so first: its summary opens with how many tasks every
+run passed, and `ora study get` lists `low_headroom` as its first warning.
+
+`ora study ci screen-tasks --file study.json` runs the reference group twice on every task and says which tasks to
+keep. `--group <key>` screens another group, `--repeats <n>` runs each task more often. It exits 0 when every task is
+kept, 1 when a task left no headroom (every run passed), could not be passed, or had too few graded runs, and 2 while
+still pending. A screen is a rehearsal of its own: never published, and its runs are never carried into the study.
 
 ## A whole body, as flags and as a file
 
@@ -162,11 +214,16 @@ The same study as a file (`--file study.json`):
     {
       "prompt": "How do I get a refund for an annual plan cancelled in the first month?",
       "rubric": ["States the refund window for annual plans.", "Says how to request the refund."],
-      "expectations": [{ "kind": "mcp_tool_called", "label": "used the docs", "tool": "search_docs", "arms": ["docs"] }]
+      "expectations": [{ "kind": "response_matches", "label": "states the refund window", "pattern": "\\b30 days\\b" }]
     }
-  ]
+  ],
+  "behaviors": [{ "key": "searched_docs", "name": "Searched the docs", "question": "Did the agent search the docs before it answered?" }]
 }
 ```
 
-The `arms` on an expectation scopes it to the group with that key: it is reported as that group's adoption rate and
-never enters the comparison.
+The check asks about the answer, so every group is graded by it and it enters the comparison. How a run worked ("did
+it search the docs") is a behavior: it describes a run and never changes a score. `behaviors` is offered where
+`ora study comparison-modes list` says `customBehaviors.enabled`. Leave it out elsewhere.
+
+An expectation can still be scoped to a group with `arms` (the group's key). It is then reported as that group's
+adoption rate and never enters the comparison, so scope one only to assert something that group must do.

@@ -37,7 +37,8 @@ Everyone in the study's organization can open the report once it is open, with n
 study's `visibility` (see publish.md). The report link never carries a share token.
 
 The link is the study's current address. It changes only if the study is published under a different slug
-(`ora study publish --slug`), and the earlier link then stops opening (see publish.md).
+(`ora study publish --slug`), and only once. A report link handed out before keeps working: it sends its readers on
+to the new address (see publish.md).
 
 Give the person the report link when you launch, and again with the results. Before the study completes, say that
 it opens when the study completes. A CLI newer than 0.30.0 ends `ora study launch`, `run`, `get` and `publish` with
@@ -92,7 +93,10 @@ study may start runs:
 "pacing": { "maxInFlight": 4, "startsPerMinute": 6 }
 ```
 
-`maxInFlight` caps the runs unfinished at once, `startsPerMinute` the runs started in any minute; either, or both.
+`maxInFlight` caps the runs unfinished at once, `startsPerMinute` the runs started in any minute, and `startsPerHour`
+the runs started in any hour; any of them, together or alone, and every one declared holds. For a service that caps
+calls per hour, set `startsPerHour` to its cap divided by the calls one run makes, less a margin (a run started late in
+one hour calls in the next), and add `maxInFlight` or `startsPerMinute` so the hour's runs do not all start at once.
 Runs start in waves of whole comparison units, so a comparison is never split across time: each value must be at
 least the number of groups that run one agent (`study_pacing_invalid` otherwise). Pacing is frozen at create.
 `rerun-infra-failures` is not paced: pass `--limit`.
